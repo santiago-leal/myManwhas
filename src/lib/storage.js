@@ -4,6 +4,7 @@ export const KEYS = {
   auth: 'myManwhas.auth',
   pending: 'myManwhas.pending',
   lang: 'myManwhas.lang',
+  hideNotice: 'myManwhas.hideNotice',
 };
 
 const mem = {};

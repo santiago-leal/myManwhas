@@ -147,5 +147,8 @@ export function useLibrary(authRef, client) {
     touch(touched);
   }, [commit, touch]);
 
-  return { items, syncMsg, save, bump, remove, replaceAll, pull };
+  /** Cambios locales que todavía no llegaron a la nube. */
+  const pendingCount = useCallback(() => pending.current.size, []);
+
+  return { items, syncMsg, save, bump, remove, replaceAll, pull, pendingCount };
 }

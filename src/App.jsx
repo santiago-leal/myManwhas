@@ -1,12 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './hooks/useAuth.js';
 import { useLibrary } from './hooks/useLibrary.js';
 import { configured, createClient } from './lib/supabase.js';
+import { KEYS, readJSON, removeKey, writeJSON } from './lib/storage.js';
 import Header from './components/Header.jsx';
 import Toolbar from './components/Toolbar.jsx';
 import ManhwaCard from './components/ManhwaCard.jsx';
 import ManhwaDialog from './components/ManhwaDialog.jsx';
 import AuthDialog from './components/AuthDialog.jsx';
+import LogoutDialog from './components/LogoutDialog.jsx';
+import SyncNotice from './components/SyncNotice.jsx';
+import Toast from './components/Toast.jsx';
 import Footer from './components/Footer.jsx';
 import Modal from './components/Modal.jsx';
 import { useI18n } from './i18n/I18nContext.jsx';
@@ -15,13 +19,17 @@ export default function App() {
   const { t, locale } = useI18n();
   const { auth, authRef, setAuth } = useAuth();
   const client = useMemo(() => createClient(authRef, setAuth), [authRef, setAuth]);
-  const { items, syncMsg, save, bump, remove, replaceAll, pull } = useLibrary(authRef, client);
+  const { items, syncMsg, save, bump, remove, replaceAll, pull, pendingCount } = useLibrary(authRef, client);
 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('todos');
   const [sort, setSort] = useState('recent');
   const [editing, setEditing] = useState(undefined); // undefined = cerrado, null = nuevo, objeto = editar
   const [authOpen, setAuthOpen] = useState(false);
+  const [logoutPending, setLogoutPending] = useState(null); // null = cerrado, número = cambios sin enviar
+  const [toast, setToast] = useState('');
+  const [noticeHidden, setNoticeHidden] = useState(() => !!readJSON(KEYS.hideNotice));
+  const clearToast = useCallback(() => setToast(''), []);
 
   // Sincroniza al abrir, al volver a la pestaña y al recuperar la conexión.
   useEffect(() => {
@@ -47,8 +55,17 @@ export default function App() {
     return v;
   }, [live, query, filter, sort, locale]);
 
-  const logout = () => {
-    if (confirm(t('library.logoutConfirm'))) setAuth(null);
+  const confirmLogout = () => {
+    setAuth(null);
+    // Tras cerrar sesión el aviso vuelve a mostrarse aunque se hubiera ocultado antes.
+    removeKey(KEYS.hideNotice);
+    setNoticeHidden(false);
+    setToast(t('toast.loggedOut'));
+  };
+
+  const dismissNotice = () => {
+    writeJSON(KEYS.hideNotice, true);
+    setNoticeHidden(true);
   };
 
   return (
@@ -60,9 +77,12 @@ export default function App() {
         syncMsg={syncMsg}
         configured={configured}
         onLogin={() => setAuthOpen(true)}
-        onLogout={logout}
+        onLogout={() => setLogoutPending(pendingCount())}
       />
       <main>
+        {configured && !auth && !noticeHidden && (
+          <SyncNotice onLogin={() => setAuthOpen(true)} onDismiss={dismissNotice} />
+        )}
         <Toolbar
           query={query} setQuery={setQuery}
           filter={filter} setFilter={setFilter}
@@ -94,6 +114,17 @@ export default function App() {
           onClose={() => setAuthOpen(false)}
         />
       </Modal>
+
+      <Modal open={logoutPending !== null} onClose={() => setLogoutPending(null)}>
+        <LogoutDialog
+          email={auth?.email ?? ''}
+          pending={logoutPending ?? 0}
+          onConfirm={confirmLogout}
+          onClose={() => setLogoutPending(null)}
+        />
+      </Modal>
+
+      <Toast message={toast} onDone={clearToast} />
     </>
   );
 }

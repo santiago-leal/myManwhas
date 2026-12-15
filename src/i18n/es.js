@@ -25,7 +25,19 @@ export default {
   'library.title': 'Mi biblioteca',
   'library.empty': 'Aún no tienes manhwas. Pulsa “+ Añadir”.',
   'library.noResults': 'Sin resultados.',
-  'library.logoutConfirm': '¿Salir? Tu lista seguirá en la nube y en este dispositivo.',
+
+  // Cierre de sesión
+  'logout.title': 'Cerrar sesión',
+  'logout.body': 'Saldrás de {email}. Tus manhwas seguirán en tu cuenta y en este dispositivo; vuelve a iniciar sesión para verlos en otro.',
+  'logout.pending.one': 'Hay 1 cambio que aún no se envió a la nube. Se enviará cuando vuelvas a iniciar sesión.',
+  'logout.pending.other': 'Hay {n} cambios que aún no se enviaron a la nube. Se enviarán cuando vuelvas a iniciar sesión.',
+  'logout.confirm': 'Cerrar sesión',
+  'toast.loggedOut': 'Sesión cerrada. Tu lista sigue en este dispositivo.',
+
+  // Aviso cuando no hay sesión
+  'notice.title': 'Tu lista solo está en este dispositivo',
+  'notice.text': 'Inicia sesión para guardarla en la nube y abrirla también en tu celular o tu PC.',
+  'notice.dismiss': 'Ocultar aviso',
 
   // Tarjeta
   'card.minus': 'Restar',
