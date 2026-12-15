@@ -14,8 +14,10 @@ export default function Header({ total, reading, auth, syncMsg, configured, onLo
           <div className="acct">
             {auth ? (
               <>
+                {/* En móvil se oculta el correo y solo queda el estado de sincronización */}
                 <span className="who" title={auth.email}>
-                  ☁ {auth.email}<br />{syncMsg && t(syncMsg)}
+                  <span className="email">☁ {auth.email}</span>
+                  <span className="state">{syncMsg && t(syncMsg)}</span>
                 </span>
                 <button onClick={onLogout}>{t('header.logout')}</button>
               </>

@@ -15,7 +15,7 @@ export default function Toolbar({ query, setQuery, filter, setFilter, sort, setS
         <option value="title">{t('sort.title')}</option>
         <option value="chapter">{t('sort.chapter')}</option>
       </select>
-      <button className="primary" onClick={onAdd}>{t('toolbar.add')}</button>
+      <button className="primary add" onClick={onAdd}>{t('toolbar.add')}</button>
     </div>
   );
 }
