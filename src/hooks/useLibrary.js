@@ -85,6 +85,8 @@ export function useLibrary(authRef, client) {
       savePending();
       commit(next);
       await flush();
+      // flush() no escribe mensaje si no había nada pendiente: damos el estado final aquí.
+      if (!pending.current.size) setSyncMsg('sync.synced');
     } catch {
       setSyncMsg('sync.offline');
     }
