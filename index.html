@@ -285,7 +285,7 @@ $('file').onchange = async e => {
 };
 
 /* ===== Sincronización con Supabase ===== */
-const SB = 'https://hhoifdeivzqumgkyxwrm.supabase.co', SBKEY = 'sb_publishable_9GXyAvfopYwfLxy65isxzA_hEETf30W';
+const SB = '%%SUPABASE_URL%%', SBKEY = '%%SUPABASE_KEY%%';
 const AK = 'myManwhas.auth', PK = 'myManwhas.pending';
 let auth = JSON.parse(store.getItem(AK) || 'null');
 const pending = new Set(JSON.parse(store.getItem(PK) || '[]'));
