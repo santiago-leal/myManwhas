@@ -1,0 +1,110 @@
+// Diccionario en español. Para añadir un idioma: crea otro archivo con las mismas claves
+// (por ejemplo en.js) y regístralo en I18nContext.jsx.
+export default {
+  // Cabecera
+  'header.stats': '{total} manhwas · {reading} leyendo',
+  'header.login': 'Iniciar sesión',
+  'header.logout': 'Salir',
+
+  // Barra de herramientas
+  'toolbar.search': 'Buscar…',
+  'toolbar.all': 'Todos',
+  'toolbar.add': '+ Añadir',
+  'sort.recent': 'Último leído',
+  'sort.title': 'Título A-Z',
+  'sort.chapter': 'Capítulo ↓',
+
+  // Estados
+  'status.leyendo': 'Leyendo',
+  'status.pendiente': 'Pendiente',
+  'status.pausado': 'Pausado',
+  'status.terminado': 'Terminado',
+  'status.abandonado': 'Abandonado',
+
+  // Biblioteca
+  'library.title': 'Mi biblioteca',
+  'library.empty': 'Aún no tienes manhwas. Pulsa “+ Añadir”.',
+  'library.noResults': 'Sin resultados.',
+  'library.logoutConfirm': '¿Salir? Tu lista seguirá en la nube y en este dispositivo.',
+
+  // Tarjeta
+  'card.minus': 'Restar',
+  'card.plus': 'Leí el siguiente',
+  'card.of': 'de {total}',
+  'card.chapter': 'capítulo',
+  'card.continue': 'Seguir leyendo ↗',
+  'card.edit': 'Editar',
+
+  // Formulario
+  'form.addTitle': 'Añadir manhwa',
+  'form.editTitle': 'Editar manhwa',
+  'form.name': 'Título',
+  'form.chapter': 'Capítulo actual',
+  'form.total': 'Total (opcional)',
+  'form.status': 'Estado',
+  'form.url': 'Enlace a donde lo lees (opcional)',
+  'form.cover': 'Portada: enlace a la imagen (opcional)',
+  'form.coverPlaceholder': 'https://…/portada.jpg',
+  'form.notes': 'Notas',
+  'form.delete': 'Eliminar',
+  'form.cancel': 'Cancelar',
+  'form.save': 'Guardar',
+  'form.deleteConfirm': '¿Eliminar "{title}"?',
+
+  // Búsqueda automática (AniList)
+  'search.label': 'Buscar automáticamente',
+  'search.placeholder': 'Escribe el título y elige un resultado…',
+  'search.hint': 'Rellena título, portada y total de capítulos (datos de AniList).',
+  'search.searching': 'Buscando…',
+  'search.pick': 'Pulsa un resultado para rellenar el formulario.',
+  'search.none': 'Sin resultados. Puedes rellenarlo a mano.',
+  'search.error': 'No se pudo buscar (¿sin internet?). Rellénalo a mano.',
+  'search.done': 'Listo. Pon tu capítulo actual y guarda.',
+  'search.caps': '{n} caps',
+  'search.airing': 'en emisión',
+  'format.MANGA': 'Manga',
+  'format.ONE_SHOT': 'One-shot',
+  'format.NOVEL': 'Novela',
+  'country.KR': 'Corea',
+  'country.JP': 'Japón',
+  'country.CN': 'China',
+  'country.TW': 'Taiwán',
+
+  // Cuenta
+  'auth.title': 'Sincronizar con tu cuenta',
+  'auth.intro': 'Entra con el mismo correo en tu PC y en tu celular para ver la misma lista.',
+  'auth.email': 'Correo',
+  'auth.password': 'Contraseña (mín. 6 caracteres)',
+  'auth.signup': 'Crear cuenta',
+  'auth.login': 'Entrar',
+  'auth.wait': 'Un momento…',
+  'auth.fillIn': 'Escribe un correo y una contraseña de al menos 6 caracteres.',
+  'auth.created': 'Cuenta creada. Revisa tu correo para confirmarla y luego pulsa Entrar.',
+  'auth.noConnection': 'No hay conexión con el servidor.',
+  // Errores de Supabase, por su código (error_code)
+  'auth.error.invalid_credentials': 'Correo o contraseña incorrectos.',
+  'auth.error.user_already_exists': 'Ya existe una cuenta con ese correo. Pulsa Entrar.',
+  'auth.error.email_exists': 'Ya existe una cuenta con ese correo. Pulsa Entrar.',
+  'auth.error.weak_password': 'La contraseña es muy débil. Prueba con una más larga.',
+  'auth.error.over_email_send_rate_limit': 'Se enviaron demasiados correos. Espera un rato e inténtalo de nuevo.',
+  'auth.error.over_request_rate_limit': 'Demasiados intentos. Espera unos minutos.',
+  'auth.error.signup_disabled': 'El registro de cuentas nuevas está cerrado.',
+  'auth.error.email_address_invalid': 'El correo no es válido.',
+  'auth.error.validation_failed': 'Revisa el correo y la contraseña.',
+  'auth.error.email_not_confirmed': 'Debes confirmar tu correo antes de entrar.',
+  'auth.error.generic': 'No se pudo completar la operación. Inténtalo de nuevo.',
+
+  // Sincronización
+  'sync.saving': 'Guardando…',
+  'sync.synced': 'Sincronizado ✓',
+  'sync.syncing': 'Sincronizando…',
+  'sync.offlineLater': 'Sin conexión, se enviará luego',
+  'sync.offline': 'Sin conexión',
+
+  // Pie de página
+  'footer.note': 'Los datos se guardan en este navegador.',
+  'footer.export': 'Exportar copia',
+  'footer.import': 'Importar copia',
+  'footer.importConfirm': '¿Importar {n} manhwas? Reemplaza la lista actual.',
+  'footer.invalidFile': 'Archivo no válido.',
+};

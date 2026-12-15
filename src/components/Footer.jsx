@@ -1,6 +1,8 @@
 import { useRef } from 'react';
+import { useI18n } from '../i18n/I18nContext.jsx';
 
 export default function Footer({ items, onImport }) {
+  const { t } = useI18n();
   const fileRef = useRef(null);
 
   const doExport = () => {
@@ -19,17 +21,17 @@ export default function Footer({ items, onImport }) {
     try {
       const data = JSON.parse(await file.text());
       if (!Array.isArray(data)) throw new Error('formato');
-      if (confirm(`Importar ${data.length} manhwas? Reemplaza la lista actual.`)) onImport(data);
+      if (confirm(t('footer.importConfirm', { n: data.length }))) onImport(data);
     } catch {
-      alert('Archivo no válido.');
+      alert(t('footer.invalidFile'));
     }
   };
 
   return (
     <footer>
-      Los datos se guardan en este navegador.{' '}
-      <button onClick={doExport}>Exportar copia</button>{' '}
-      <button onClick={() => fileRef.current.click()}>Importar copia</button>
+      {t('footer.note')}{' '}
+      <button onClick={doExport}>{t('footer.export')}</button>{' '}
+      <button onClick={() => fileRef.current.click()}>{t('footer.import')}</button>
       <input ref={fileRef} type="file" accept=".json" hidden onChange={doImport} />
     </footer>
   );

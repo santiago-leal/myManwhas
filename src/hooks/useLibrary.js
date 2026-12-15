@@ -39,7 +39,7 @@ export function useLibrary(authRef, client) {
     const ids = [...pending.current];
     const rows = itemsRef.current.filter(i => ids.includes(i.id)).map(toRow);
     try {
-      setSyncMsg('Guardando…');
+      setSyncMsg('sync.saving');
       const r = await client.request('/rest/v1/manhwas?on_conflict=user_id,id', {
         method: 'POST',
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
@@ -48,9 +48,9 @@ export function useLibrary(authRef, client) {
       if (!r.ok) throw new Error('flush');
       ids.forEach(id => pending.current.delete(id));
       savePending();
-      setSyncMsg('Sincronizado ✓');
+      setSyncMsg('sync.synced');
     } catch {
-      setSyncMsg('Sin conexión, se enviará luego');
+      setSyncMsg('sync.offlineLater');
     }
   }, [authRef, client]);
 
@@ -67,7 +67,7 @@ export function useLibrary(authRef, client) {
     if (!authRef.current || syncing.current) return;
     syncing.current = true;
     try {
-      setSyncMsg('Sincronizando…');
+      setSyncMsg('sync.syncing');
       const r = await client.request('/rest/v1/manhwas?select=*');
       if (!r.ok) throw new Error('pull');
       const remote = await r.json();
@@ -86,7 +86,7 @@ export function useLibrary(authRef, client) {
       commit(next);
       await flush();
     } catch {
-      setSyncMsg('Sin conexión');
+      setSyncMsg('sync.offline');
     }
     syncing.current = false;
   }, [authRef, client, commit, flush]);

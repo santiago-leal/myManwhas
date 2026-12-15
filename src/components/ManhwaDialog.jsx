@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
 import AutoSearch from './AutoSearch.jsx';
 import { STATUSES } from '../lib/utils.js';
+import { useI18n } from '../i18n/I18nContext.jsx';
 
 /** Formulario de alta/edición. `item` es null al añadir. */
 export default function ManhwaDialog({ item, onSave, onDelete, onClose }) {
+  const { t } = useI18n();
   const [f, setF] = useState({
     title: item?.title || '',
     ch: String(item?.ch ?? 0),
@@ -43,34 +45,34 @@ export default function ManhwaDialog({ item, onSave, onDelete, onClose }) {
   };
 
   const del = () => {
-    if (confirm(`¿Eliminar "${item.title}"?`)) { onDelete(item.id); onClose(); }
+    if (confirm(t('form.deleteConfirm', { title: item.title }))) { onDelete(item.id); onClose(); }
   };
 
   return (
     <form onSubmit={submit}>
-      <h3 className="dlg-title">{item ? 'Editar manhwa' : 'Añadir manhwa'}</h3>
+      <h3 className="dlg-title">{item ? t('form.editTitle') : t('form.addTitle')}</h3>
       {!item && <AutoSearch onPick={pick} />}
-      <label>Título</label>
+      <label>{t('form.name')}</label>
       <input required value={f.title} onChange={set('title')} />
       <div className="row">
-        <div><label>Capítulo actual</label><input ref={chRef} type="number" step="any" min="0" value={f.ch} onChange={set('ch')} /></div>
-        <div><label>Total (opcional)</label><input type="number" step="any" min="0" value={f.total} onChange={set('total')} /></div>
+        <div><label>{t('form.chapter')}</label><input ref={chRef} type="number" step="any" min="0" value={f.ch} onChange={set('ch')} /></div>
+        <div><label>{t('form.total')}</label><input type="number" step="any" min="0" value={f.total} onChange={set('total')} /></div>
       </div>
-      <label>Estado</label>
+      <label>{t('form.status')}</label>
       <select value={f.status} onChange={set('status')}>
-        {STATUSES.map(s => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
+        {STATUSES.map(s => <option key={s} value={s}>{t('status.' + s)}</option>)}
       </select>
-      <label>Enlace a donde lo lees (opcional)</label>
+      <label>{t('form.url')}</label>
       <input type="url" placeholder="https://…" value={f.url} onChange={set('url')} />
-      <label>Portada: enlace a la imagen (opcional)</label>
-      <input type="url" placeholder="https://…/portada.jpg" value={f.cover} onChange={set('cover')} />
-      <label>Notas</label>
+      <label>{t('form.cover')}</label>
+      <input type="url" placeholder={t('form.coverPlaceholder')} value={f.cover} onChange={set('cover')} />
+      <label>{t('form.notes')}</label>
       <textarea rows="2" value={f.notes} onChange={set('notes')} />
       <div className="foot">
-        {item ? <button type="button" className="danger" onClick={del}>Eliminar</button> : <span />}
+        {item ? <button type="button" className="danger" onClick={del}>{t('form.delete')}</button> : <span />}
         <span>
-          <button type="button" onClick={onClose}>Cancelar</button>{' '}
-          <button className="primary" type="submit">Guardar</button>
+          <button type="button" onClick={onClose}>{t('form.cancel')}</button>{' '}
+          <button className="primary" type="submit">{t('form.save')}</button>
         </span>
       </div>
     </form>

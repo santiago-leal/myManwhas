@@ -9,8 +9,10 @@ import ManhwaDialog from './components/ManhwaDialog.jsx';
 import AuthDialog from './components/AuthDialog.jsx';
 import Footer from './components/Footer.jsx';
 import Modal from './components/Modal.jsx';
+import { useI18n } from './i18n/I18nContext.jsx';
 
 export default function App() {
+  const { t, locale } = useI18n();
   const { auth, authRef, setAuth } = useAuth();
   const client = useMemo(() => createClient(authRef, setAuth), [authRef, setAuth]);
   const { items, syncMsg, save, bump, remove, replaceAll, pull } = useLibrary(authRef, client);
@@ -39,14 +41,14 @@ export default function App() {
     const q = query.toLowerCase();
     const v = live.filter(i => (filter === 'todos' || i.status === filter) && i.title.toLowerCase().includes(q));
     v.sort((a, b) =>
-      sort === 'title' ? a.title.localeCompare(b.title)
+      sort === 'title' ? a.title.localeCompare(b.title, locale)
       : sort === 'chapter' ? b.ch - a.ch
       : b.updated - a.updated);
     return v;
-  }, [live, query, filter, sort]);
+  }, [live, query, filter, sort, locale]);
 
   const logout = () => {
-    if (confirm('¿Salir? Tu lista seguirá en la nube y en este dispositivo.')) setAuth(null);
+    if (confirm(t('library.logoutConfirm'))) setAuth(null);
   };
 
   return (
@@ -67,11 +69,11 @@ export default function App() {
           sort={sort} setSort={setSort}
           onAdd={() => setEditing(null)}
         />
-        <h2 className="sec">Mi biblioteca</h2>
+        <h2 className="sec">{t('library.title')}</h2>
         <div className="list">
           {visible.length
             ? visible.map(i => <ManhwaCard key={i.id} item={i} onBump={bump} onEdit={setEditing} />)
-            : <div className="empty">{live.length ? 'Sin resultados.' : 'Aún no tienes manhwas. Pulsa “+ Añadir”.'}</div>}
+            : <div className="empty">{t(live.length ? 'library.noResults' : 'library.empty')}</div>}
         </div>
         <Footer items={live} onImport={replaceAll} />
       </main>

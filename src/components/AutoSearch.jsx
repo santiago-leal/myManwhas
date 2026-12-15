@@ -1,45 +1,45 @@
 import { useEffect, useState } from 'react';
 import { searchManga } from '../lib/anilist.js';
-
-const DEFAULT_HINT = 'Rellena título, portada y total de capítulos (datos de AniList).';
+import { useI18n } from '../i18n/I18nContext.jsx';
 
 /** Buscador de AniList: al elegir un resultado llama a onPick(media). */
 export default function AutoSearch({ onPick }) {
+  const { t, tf } = useI18n();
   const [q, setQ] = useState('');
   const [results, setResults] = useState([]);
-  const [hint, setHint] = useState(DEFAULT_HINT);
+  const [hintKey, setHintKey] = useState('search.hint');
 
   useEffect(() => {
     const term = q.trim();
     if (term.length < 2) { setResults([]); return; }
     let cancelled = false;
-    const t = setTimeout(async () => {
-      setHint('Buscando…');
+    const timer = setTimeout(async () => {
+      setHintKey('search.searching');
       try {
         const list = await searchManga(term);
         if (cancelled) return;
         setResults(list);
-        setHint(list.length ? 'Pulsa un resultado para rellenar el formulario.' : 'Sin resultados. Puedes rellenarlo a mano.');
+        setHintKey(list.length ? 'search.pick' : 'search.none');
       } catch {
-        if (!cancelled) setHint('No se pudo buscar (¿sin internet?). Rellénalo a mano.');
+        if (!cancelled) setHintKey('search.error');
       }
     }, 400);
-    return () => { cancelled = true; clearTimeout(t); };
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [q]);
 
   const pick = m => {
     onPick(m);
     setResults([]);
     setQ('');
-    setHint('Listo. Pon tu capítulo actual y guarda.');
+    setHintKey('search.done');
   };
 
   return (
     <div className="autobox">
-      <label>Buscar automáticamente</label>
+      <label>{t('search.label')}</label>
       <input
         type="search"
-        placeholder="Escribe el título y elige un resultado…"
+        placeholder={t('search.placeholder')}
         autoComplete="off"
         value={q}
         onChange={e => setQ(e.target.value)}
@@ -51,12 +51,14 @@ export default function AutoSearch({ onPick }) {
             <img src={m.coverImage.large} alt="" referrerPolicy="no-referrer" />
             <span>
               <b>{m.title.english || m.title.romaji}</b>
-              <small>{m.format || ''} · {m.countryOfOrigin || ''} · {m.chapters ? m.chapters + ' caps' : 'en emisión'}</small>
+              <small>
+                {tf('format.' + m.format, m.format || '')} · {tf('country.' + m.countryOfOrigin, m.countryOfOrigin || '')} · {m.chapters ? t('search.caps', { n: m.chapters }) : t('search.airing')}
+              </small>
             </span>
           </button>
         ))}
       </div>
-      <div className="hint">{hint}</div>
+      <div className="hint">{t(hintKey)}</div>
     </div>
   );
 }

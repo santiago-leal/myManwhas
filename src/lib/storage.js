@@ -3,6 +3,7 @@ export const KEYS = {
   items: 'myManwhas.v1',
   auth: 'myManwhas.auth',
   pending: 'myManwhas.pending',
+  lang: 'myManwhas.lang',
 };
 
 const mem = {};
