@@ -101,7 +101,23 @@ dialog input, dialog select, dialog textarea { width:100%; }
 .res img { width:38px; height:54px; object-fit:cover; border-radius:8px; flex:none; background:var(--card2); }
 .res b { display:block; font-size:.9rem; } .res small { color:var(--mut); }
 .hint { font-size:.78rem; color:var(--mut); margin-top:6px; }
-.authmsg { font-size:.82rem; min-height:1.2em; margin-top:10px; color:var(--warn); }
+/* Inicio de sesión */
+.auth-head { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
+.auth-head .logo { width:46px; height:46px; font-size:1.15rem; }
+.auth-head .dlg-title { font-size:1.2rem; line-height:1.2; letter-spacing:-.01em; }
+.auth-intro { margin:4px 0 0; color:var(--mut); font-size:.85rem; line-height:1.4; }
+input[aria-invalid="true"] { border-color:#e5766b99; }
+.pw { position:relative; }
+.pw input { padding-right:92px; }
+.pw .pw-toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); min-height:36px; padding:4px 14px; border:0; background:transparent; color:var(--mut); font-size:.82rem; }
+.auth-msg { margin:14px 0 0; padding:10px 14px; border-radius:var(--r); font-size:.86rem; line-height:1.45; border:1px solid var(--line); }
+.auth-msg.error { color:var(--bad); border-color:#e5766b55; }
+.auth-msg.info { color:var(--txt); }
+.auth-actions { display:grid; gap:6px; margin-top:18px; }
+.auth-actions .primary { padding:13px 16px; }
+.auth-actions .ghost { border-color:transparent; background:transparent; color:var(--mut); }
+.auth-actions button:disabled { opacity:.6; cursor:default; }
+.auth-note { margin:12px 0 0; text-align:center; color:var(--mut); font-size:.78rem; line-height:1.45; }
 .row { display:flex; gap:10px; } .row > div { flex:1; min-width:0; }
 .foot { display:flex; justify-content:space-between; align-items:center; margin-top:18px; gap:8px; flex-wrap:wrap; }
 .foot .danger { color:var(--bad); }

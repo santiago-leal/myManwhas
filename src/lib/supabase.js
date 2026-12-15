@@ -6,6 +6,10 @@ const KEY = import.meta.env.VITE_SUPABASE_KEY;
 
 export const configured = Boolean(SB && KEY);
 
+// El registro de cuentas nuevas está cerrado en Supabase. Si lo reabres, pon
+// VITE_ALLOW_SIGNUP=true para mostrar el botón "Crear cuenta".
+export const signupEnabled = import.meta.env.VITE_ALLOW_SIGNUP === 'true';
+
 /** Crea cuenta o inicia sesión con correo y contraseña. */
 export async function authRequest(signup, email, password) {
   // redirect_to: a dónde vuelve el usuario tras confirmar el correo (debe estar en la lista

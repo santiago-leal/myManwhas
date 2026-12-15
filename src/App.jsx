@@ -110,7 +110,8 @@ export default function App() {
 
       <Modal open={authOpen} onClose={() => setAuthOpen(false)}>
         <AuthDialog
-          onAuthed={a => { setAuth(a); pull(); }}
+          count={live.length}
+          onAuthed={a => { setAuth(a); setToast(t('toast.loggedIn')); pull(); }}
           onClose={() => setAuthOpen(false)}
         />
       </Modal>
