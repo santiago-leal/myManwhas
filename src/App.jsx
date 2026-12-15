@@ -9,6 +9,7 @@ import ManhwaCard from './components/ManhwaCard.jsx';
 import ManhwaDialog from './components/ManhwaDialog.jsx';
 import AuthDialog from './components/AuthDialog.jsx';
 import LogoutDialog from './components/LogoutDialog.jsx';
+import DeleteDialog from './components/DeleteDialog.jsx';
 import SyncNotice from './components/SyncNotice.jsx';
 import Toast from './components/Toast.jsx';
 import Footer from './components/Footer.jsx';
@@ -25,6 +26,7 @@ export default function App() {
   const [filter, setFilter] = useState('todos');
   const [sort, setSort] = useState('recent');
   const [editing, setEditing] = useState(undefined); // undefined = cerrado, null = nuevo, objeto = editar
+  const [deleting, setDeleting] = useState(null); // null = cerrado, objeto = manhwa por eliminar
   const [authOpen, setAuthOpen] = useState(false);
   const [logoutPending, setLogoutPending] = useState(null); // null = cerrado, número = cambios sin enviar
   const [toast, setToast] = useState('');
@@ -103,9 +105,20 @@ export default function App() {
           key={editing?.id ?? 'nuevo'}
           item={editing ?? null}
           onSave={save}
-          onDelete={remove}
+          onDelete={i => { setEditing(undefined); setDeleting(i); }}
           onClose={() => setEditing(undefined)}
         />
+      </Modal>
+
+      <Modal open={deleting !== null} onClose={() => setDeleting(null)}>
+        {deleting && (
+          <DeleteDialog
+            item={deleting}
+            synced={!!auth}
+            onConfirm={i => { remove(i.id); setToast(t('toast.deleted', { title: i.title })); }}
+            onClose={() => setDeleting(null)}
+          />
+        )}
       </Modal>
 
       <Modal open={authOpen} onClose={() => setAuthOpen(false)}>

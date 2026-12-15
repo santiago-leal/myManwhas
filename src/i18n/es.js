@@ -61,7 +61,12 @@ export default {
   'form.delete': 'Eliminar',
   'form.cancel': 'Cancelar',
   'form.save': 'Guardar',
-  'form.deleteConfirm': '¿Eliminar "{title}"?',
+  'delete.title': '¿Eliminar este manhwa?',
+  'delete.progress': 'Vas en el capítulo {ch}',
+  'delete.progressOf': 'Vas en el capítulo {ch} de {total}',
+  'delete.bodySynced': 'Se quitará de tu lista en todos tus dispositivos y perderás tu progreso. No se puede deshacer.',
+  'delete.bodyLocal': 'Se quitará de tu lista en este dispositivo y perderás tu progreso. No se puede deshacer.',
+  'toast.deleted': 'Eliminado: {title}',
 
   // Búsqueda automática (AniList)
   'search.label': 'Buscar automáticamente',

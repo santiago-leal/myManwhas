@@ -44,10 +44,6 @@ export default function ManhwaDialog({ item, onSave, onDelete, onClose }) {
     onClose();
   };
 
-  const del = () => {
-    if (confirm(t('form.deleteConfirm', { title: item.title }))) { onDelete(item.id); onClose(); }
-  };
-
   return (
     <form onSubmit={submit}>
       <h3 className="dlg-title">{item ? t('form.editTitle') : t('form.addTitle')}</h3>
@@ -69,7 +65,7 @@ export default function ManhwaDialog({ item, onSave, onDelete, onClose }) {
       <label>{t('form.notes')}</label>
       <textarea rows="2" value={f.notes} onChange={set('notes')} />
       <div className="foot">
-        {item ? <button type="button" className="danger" onClick={del}>{t('form.delete')}</button> : <span />}
+        {item ? <button type="button" className="danger" onClick={() => onDelete(item)}>{t('form.delete')}</button> : <span />}
         <span>
           <button type="button" onClick={onClose}>{t('form.cancel')}</button>{' '}
           <button className="primary" type="submit">{t('form.save')}</button>
