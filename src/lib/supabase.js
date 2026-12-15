@@ -8,7 +8,10 @@ export const configured = Boolean(SB && KEY);
 
 /** Crea cuenta o inicia sesión con correo y contraseña. */
 export async function authRequest(signup, email, password) {
-  const url = SB + (signup ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password');
+  // redirect_to: a dónde vuelve el usuario tras confirmar el correo (debe estar en la lista
+  // "Redirect URLs" de Supabase; si no, Supabase usa la "Site URL").
+  const back = encodeURIComponent(location.origin + location.pathname);
+  const url = SB + (signup ? `/auth/v1/signup?redirect_to=${back}` : '/auth/v1/token?grant_type=password');
   const r = await fetch(url, {
     method: 'POST',
     headers: { apikey: KEY, 'Content-Type': 'application/json' },
