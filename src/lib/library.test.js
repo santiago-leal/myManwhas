@@ -12,7 +12,7 @@ const ids = list => list.map(i => i.id);
 
 describe('liveItems', () => {
   it('oculta los borrados suaves', () => {
-    expect(ids(liveItems(items))).toEqual(['1', '2', '3', '4']); // ROTA A PROPÓSITO
+    expect(ids(liveItems(items))).toEqual(['1', '2', '3']);
   });
 });
 
