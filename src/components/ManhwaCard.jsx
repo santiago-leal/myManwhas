@@ -32,6 +32,7 @@ export default function ManhwaCard({ item, onBump, onEdit, onStart, onMove, canU
           <div className="meta">
             <span className={`tag ${item.status}`}>{t('status.' + item.status)}</span>
             {pending && <span className={`prio ${prio}`}>{t('priority.tag.' + prio)}</span>}
+            {item.rating ? <span className="rating" aria-label={t('card.rating', { n: item.rating })}>★ {item.rating}</span> : null}
             <span>{new Date(item.updated).toLocaleDateString(locale)}</span>
           </div>
         </div>
@@ -44,6 +45,10 @@ export default function ManhwaCard({ item, onBump, onEdit, onStart, onMove, canU
           <button className="plus" title={t('card.plus')} aria-label={t('card.plus')} disabled={atEnd} onClick={() => onBump(item.id, 1)}>+</button>
         </div>
         {item.total ? <div className="progress"><i style={{ width: pct + '%' }} /></div> : null}
+        {item.tags?.length ? (
+          <div className="tags">{item.tags.map(x => <span key={x} className="chip">{x}</span>)}</div>
+        ) : null}
+        {item.review ? <div className="note review">“{item.review}”</div> : null}
         {item.notes ? <div className="note">{item.notes}</div> : null}
         <div className="acts">
           {pending && <button className="start" onClick={() => onStart(item.id)}>{t('card.start')}</button>}

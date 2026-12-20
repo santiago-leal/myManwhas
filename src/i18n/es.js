@@ -14,6 +14,9 @@ export default {
   'sort.title': 'Título A-Z',
   'sort.chapter': 'Capítulo ↓',
   'sort.priority': 'Prioridad y mi orden',
+  'sort.rating': 'Calificación ↓',
+  'toolbar.tagLabel': 'Filtrar por etiqueta',
+  'toolbar.allTags': 'Toda etiqueta',
   'toolbar.statusLabel': 'Filtrar por estado',
   'toolbar.priorityLabel': 'Filtrar por prioridad',
   'toolbar.sortLabel': 'Ordenar',
@@ -60,6 +63,7 @@ export default {
   'card.continue': 'Seguir leyendo ↗',
   'card.edit': 'Editar',
   'card.start': 'Empezar a leer',
+  'card.rating': 'Calificación: {n} de 10',
   'card.moveUp': 'Subir {title}',
   'card.moveDown': 'Bajar {title}',
   'toast.started': 'Empezaste: {title}',
@@ -83,6 +87,20 @@ export default {
   'form.coverPlaceholder': 'https://…/portada.jpg',
   'form.notes': 'Notas',
   'form.priority': 'Prioridad',
+  'form.tags': 'Etiquetas (opcional)',
+  'form.tagsPlaceholder': 'acción, isekai, favoritos…',
+
+  // Calificación (RF-11)
+  'rating.label': 'Calificación (opcional)',
+  'rating.none': 'Sin calificar',
+  'rating.review': 'Reseña corta (opcional)',
+
+  // Historial (RF-16)
+  'history.title': 'Historial ({n})',
+  'history.when': '{date} {time}',
+  'history.created': 'Añadido como {to}',
+  'history.status': '{from} → {to}',
+  'history.progress': 'Capítulo {from} → {to}',
   'form.duplicate': 'Ya tienes “{title}” en tu lista ({status}). Pulsa “Guardar de todos modos” si quieres añadirlo otra vez.',
   'form.saveAnyway': 'Guardar de todos modos',
   'form.delete': 'Eliminar',

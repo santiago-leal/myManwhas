@@ -22,3 +22,23 @@ Se eligió la opción más simple; cualquiera se puede cambiar.
   avisa y el botón pasa a "Guardar de todos modos"; no se bloquea.
 - **Migración.** `supabase/migrations/20261220223000_add_priority_position_started.sql` solo añade columnas;
   las políticas RLS por usuario no cambian.
+
+## Fase 2 (20 dic 2026)
+
+- **Calificación (RF-11, HU-08).** Campo `rating` de 1 a 10 (opcional) y reseña corta (`review`, hasta 500
+  caracteres). Se piden en el diálogo que aparece al llegar al último capítulo, y en el formulario solo
+  cuando el estado es Terminado. La tarjeta muestra ★ y la reseña.
+- **Fecha de fin.** `finished` se guarda cuando el manhwa pasa a Terminado (y se renueva si se vuelve a terminar).
+- **Etiquetas (RF-13).** Se guardan como lista (`tags text[]`) dentro de la misma fila, no en una tabla
+  aparte con relación muchos a muchos: así se sincronizan igual que el resto sin cambiar el sistema de sync.
+  Se escriben separadas por comas y el formulario sugiere las ya usadas. Hay filtro por etiqueta y la
+  búsqueda también encuentra etiquetas. Las mayúsculas no cuentan para comparar.
+- **Orden por calificación (RF-13).** "Calificación ↓": de mayor a menor, las sin calificar al final.
+  El orden por fecha ya existía ("Último leído").
+- **Historial (RF-16).** Se guarda como lista JSON (`history jsonb`) en la fila del manhwa, no como tabla
+  `evento_lectura`, por la misma razón que las etiquetas. Cada evento: `{ t, type: 'status' | 'progress', from, to }`.
+  Los avances seguidos en menos de 30 minutos se juntan en uno ("Capítulo 10 → 15") y se guardan los últimos
+  300 eventos. Si se edita el mismo manhwa en dos dispositivos sin conexión, gana la última versión
+  completa, como ya pasaba con el resto de campos. Se ve al editar, en "Historial".
+- **Migración.** `supabase/migrations/20261220224000_add_rating_tags_history.sql` solo añade columnas;
+  las políticas RLS por usuario no cambian.

@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import AutoSearch from './AutoSearch.jsx';
+import RatingField from './RatingField.jsx';
+import History from './History.jsx';
 import { PRIORITIES, STATUSES, priorityOf } from '../lib/utils.js';
-import { findDuplicate } from '../lib/library.js';
+import { allTags, findDuplicate, parseTags } from '../lib/library.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 
 /** Formulario de alta/edición. `item` es null al añadir; `items` sirve para avisar de duplicados. */
@@ -16,6 +18,9 @@ export default function ManhwaDialog({ item, items = [], onSave, onDelete, onClo
     url: item?.url || '',
     cover: item?.cover || '',
     notes: item?.notes || '',
+    tags: (item?.tags || []).join(', '),
+    rating: item?.rating ? String(item.rating) : '',
+    review: item?.review || '',
   });
   const chRef = useRef(null);
   // Duplicado ya avisado: un segundo "Guardar" lo guarda igual. Se olvida al cambiar el título.
@@ -51,9 +56,17 @@ export default function ManhwaDialog({ item, items = [], onSave, onDelete, onClo
       url: f.url.trim(),
       cover: f.cover.trim(),
       notes: f.notes.trim(),
+      tags: parseTags(f.tags),
+      rating: f.rating ? +f.rating : null,
+      review: f.review.trim(),
     }, item?.id);
     onClose();
   };
+
+  // Etiquetas ya usadas en otros manhwas que aún no tiene este: un toque las añade.
+  const mine = parseTags(f.tags).map(x => x.toLowerCase());
+  const suggestions = allTags(items).filter(x => !mine.includes(x.toLowerCase())).slice(0, 12);
+  const addTag = tag => setF(p => ({ ...p, tags: parseTags(p.tags).concat(tag).join(', ') }));
 
   return (
     <form onSubmit={submit}>
@@ -77,12 +90,23 @@ export default function ManhwaDialog({ item, items = [], onSave, onDelete, onClo
           </select>
         </>
       )}
+      {f.status === 'terminado' && (
+        <RatingField value={f} onChange={v => setF(p => ({ ...p, rating: v.rating, review: v.review }))} />
+      )}
+      <label>{t('form.tags')}</label>
+      <input placeholder={t('form.tagsPlaceholder')} value={f.tags} onChange={set('tags')} />
+      {suggestions.length > 0 && (
+        <div className="tag-suggest">
+          {suggestions.map(x => <button type="button" key={x} onClick={() => addTag(x)}>+ {x}</button>)}
+        </div>
+      )}
       <label>{t('form.url')}</label>
       <input type="url" placeholder="https://…" value={f.url} onChange={set('url')} />
       <label>{t('form.cover')}</label>
       <input type="url" placeholder={t('form.coverPlaceholder')} value={f.cover} onChange={set('cover')} />
       <label>{t('form.notes')}</label>
       <textarea rows="2" value={f.notes} onChange={set('notes')} />
+      {item && <History events={item.history} />}
       {dupWarned && (
         <p className="warn-box" role="alert">
           {t('form.duplicate', { title: dupWarned.title, status: t('status.' + dupWarned.status) })}
