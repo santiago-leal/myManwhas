@@ -3,7 +3,7 @@ import { useAuth } from './hooks/useAuth.js';
 import { useLibrary } from './hooks/useLibrary.js';
 import { configured, createClient } from './lib/supabase.js';
 import { KEYS, readJSON, removeKey, writeJSON } from './lib/storage.js';
-import { canMove, liveItems, reorder, visibleItems } from './lib/library.js';
+import { allTags, canMove, liveItems, reorder, visibleItems } from './lib/library.js';
 import Header from './components/Header.jsx';
 import Toolbar from './components/Toolbar.jsx';
 import ManhwaCard from './components/ManhwaCard.jsx';
@@ -27,6 +27,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('todos');
   const [priority, setPriority] = useState('todas'); // solo se aplica en la vista Pendiente
+  const [tag, setTag] = useState(''); // '' = todas las etiquetas
   const [sort, setSort] = useState('recent');
   const [editing, setEditing] = useState(undefined); // undefined = cerrado, null = nuevo, objeto = editar
   const [deleting, setDeleting] = useState(null); // null = cerrado, objeto = manhwa por eliminar
@@ -51,10 +52,13 @@ export default function App() {
 
   const live = useMemo(() => liveItems(items), [items]);
 
+  const tags = useMemo(() => allTags(live, locale), [live, locale]);
   const prioFilter = filter === 'pendiente' ? priority : 'todas';
+  // Si se borró la última etiqueta seleccionada, el filtro deja de aplicarse.
+  const tagFilter = tags.some(x => x.toLowerCase() === tag.toLowerCase()) ? tag : '';
   const visible = useMemo(
-    () => visibleItems(live, { query, filter, priority: prioFilter, sort, locale }),
-    [live, query, filter, prioFilter, sort, locale]
+    () => visibleItems(live, { query, filter, priority: prioFilter, tag: tagFilter, sort, locale }),
+    [live, query, filter, prioFilter, tagFilter, sort, locale]
   );
 
   const onBump = (id, d) => {
@@ -104,6 +108,7 @@ export default function App() {
           query={query} setQuery={setQuery}
           filter={filter} setFilter={setFilter}
           priority={priority} setPriority={setPriority}
+          tags={tags} tag={tagFilter} setTag={setTag}
           sort={sort} setSort={setSort}
           onAdd={() => setEditing(null)}
         />
@@ -151,7 +156,7 @@ export default function App() {
         {completing && (
           <CompleteDialog
             item={completing}
-            onConfirm={i => { setStatus(i.id, 'terminado'); setToast(t('toast.completed', { title: i.title })); }}
+            onConfirm={(i, extra) => { setStatus(i.id, 'terminado', extra); setToast(t('toast.completed', { title: i.title })); }}
             onClose={() => setCompleting(null)}
           />
         )}

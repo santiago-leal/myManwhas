@@ -1,12 +1,14 @@
 import { useCallback, useRef, useState } from 'react';
 import { KEYS, readJSON, writeJSON } from '../lib/storage.js';
 import { newId, priorityOf } from '../lib/utils.js';
-import { bumpItem, startFields } from '../lib/library.js';
+import { applyChange, bumpItem, startFields } from '../lib/library.js';
 
 const toRow = i => ({
   id: i.id, title: i.title, ch: i.ch, total: i.total ?? null, status: i.status,
   url: i.url || '', cover: i.cover || '', notes: i.notes || '',
   priority: priorityOf(i), position: i.position ?? null, started: i.started ?? null,
+  rating: i.rating ?? null, review: i.review || '', finished: i.finished ?? null,
+  tags: i.tags || [], history: i.history || [],
   updated: i.updated, deleted: !!i.deleted,
 });
 
@@ -15,6 +17,8 @@ const fromRow = m => ({
   status: m.status, url: m.url, cover: m.cover, notes: m.notes,
   priority: priorityOf(m), position: m.position == null ? null : +m.position,
   started: m.started == null ? null : +m.started,
+  rating: m.rating ?? null, review: m.review || '', finished: m.finished == null ? null : +m.finished,
+  tags: m.tags || [], history: m.history || [],
   updated: +m.updated, deleted: m.deleted,
 });
 
@@ -97,18 +101,20 @@ export function useLibrary(authRef, client) {
     syncing.current = false;
   }, [authRef, client, commit, flush]);
 
-  /** Crea (sin id) o edita (con id) un manhwa. Guarda la fecha de inicio al pasar a Leyendo. */
+  /**
+   * Crea (sin id) o edita (con id) un manhwa. applyChange pone las fechas de inicio y fin
+   * y anota los cambios de estado y capítulo en el historial.
+   */
   const save = useCallback((data, id) => {
     const now = Date.now();
     const cur = itemsRef.current;
-    const dates = prev => (data.status === 'leyendo' && !prev?.started ? { started: now } : {});
     let tid = id;
     let next;
     if (id) {
-      next = cur.map(i => (i.id === id ? { ...i, ...data, ...dates(i), updated: now } : i));
+      next = cur.map(i => (i.id === id ? applyChange(i, { ...i, ...data }, now) : i));
     } else {
       tid = newId();
-      next = [...cur, { id: tid, ...data, ...dates(null), updated: now, deleted: false }];
+      next = [...cur, applyChange(null, { id: tid, ...data, deleted: false }, now)];
     }
     commit(next);
     touch(tid);
@@ -116,25 +122,26 @@ export function useLibrary(authRef, client) {
 
   /** Suma o resta capítulos. Devuelve true si llegó al total sin estar Terminado (HU-03). */
   const bump = useCallback((id, d) => {
+    const now = Date.now();
     let reached = false;
     const next = itemsRef.current.map(i => {
       if (i.id !== id) return i;
-      const r = bumpItem(i, d);
+      const r = bumpItem(i, d, now);
       reached = r.reachedEnd;
-      return r.item;
+      return applyChange(i, r.item, now);
     });
     commit(next);
     touch(id);
     return reached;
   }, [commit, touch]);
 
-  /** Cambia solo el estado (por ejemplo, "Empezar" o "Marcar terminado"). */
-  const setStatus = useCallback((id, status) => {
+  /** Cambia el estado (por ejemplo, "Empezar" o "Marcar terminado"); `extra` añade campos como la calificación. */
+  const setStatus = useCallback((id, status, extra = {}) => {
     const now = Date.now();
     commit(itemsRef.current.map(i => {
       if (i.id !== id) return i;
-      const extra = status === 'leyendo' ? startFields(i, now) : { status };
-      return { ...i, ...extra, updated: now };
+      const fields = status === 'leyendo' ? startFields(i, now) : { status };
+      return applyChange(i, { ...i, ...fields, ...extra }, now);
     }));
     touch(id);
   }, [commit, touch]);

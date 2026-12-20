@@ -69,4 +69,36 @@ describe('App', () => {
     expect(document.querySelector('.list .tag').textContent).toBe('Terminado');
     expect(screen.getByLabelText('Leí el siguiente')).toBeDisabled();
   });
+
+  it('al terminar se puede calificar y se ve en la tarjeta (HU-08)', () => {
+    writeJSON(KEYS.items, [
+      { id: '1', title: 'Solo Leveling', ch: 178, total: 179, status: 'leyendo', updated: 1, deleted: false },
+    ]);
+    renderApp();
+    fireEvent.click(screen.getByLabelText('Leí el siguiente'));
+    fireEvent.change(screen.getByDisplayValue('Sin calificar'), { target: { value: '9' } });
+    fireEvent.click(screen.getByText('Marcar terminado'));
+    expect(screen.getByLabelText('Calificación: 9 de 10')).toBeInTheDocument();
+  });
+
+  it('las etiquetas se guardan, se muestran y filtran (RF-13)', () => {
+    writeJSON(KEYS.items, [
+      { id: '1', title: 'Solo Leveling', ch: 1, total: null, status: 'leyendo', updated: 2, deleted: false, tags: ['acción'] },
+      { id: '2', title: 'Lookism', ch: 1, total: null, status: 'leyendo', updated: 1, deleted: false },
+    ]);
+    renderApp();
+    fireEvent.change(screen.getByLabelText('Filtrar por etiqueta'), { target: { value: 'acción' } });
+    expect(titles()).toEqual(['Solo Leveling']);
+  });
+
+  it('el formulario de edición muestra el historial (RF-16)', () => {
+    writeJSON(KEYS.items, [
+      { id: '1', title: 'Solo Leveling', ch: 1, total: null, status: 'leyendo', updated: 2, deleted: false,
+        history: [{ t: 1, type: 'status', from: 'pendiente', to: 'leyendo' }] },
+    ]);
+    renderApp();
+    fireEvent.click(screen.getByText('Editar'));
+    expect(screen.getByText('Historial (1)')).toBeInTheDocument();
+    expect(screen.getByText('Pendiente → Leyendo')).toBeInTheDocument();
+  });
 });

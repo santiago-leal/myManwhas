@@ -21,20 +21,24 @@ const pos = i => (typeof i.position === 'number' ? i.position : Infinity);
 const byPriority = (a, b) => rank(a) - rank(b) || pos(a) - pos(b) || a.updated - b.updated;
 
 /**
- * Filtra por estado, prioridad y texto, y ordena: 'title' (alfabético según `locale`),
- * 'chapter' (capítulo descendente), 'priority' (prioridad y orden manual)
- * o 'recent' (última modificación primero).
+ * Filtra por estado, prioridad, etiqueta y texto (título o etiquetas), y ordena: 'title'
+ * (alfabético según `locale`), 'chapter' (capítulo descendente), 'priority' (prioridad y orden
+ * manual), 'rating' (calificación, sin calificar al final) o 'recent' (última modificación primero).
  */
-export function visibleItems(items, { query = '', filter = 'todos', priority = 'todas', sort = 'recent', locale } = {}) {
+export function visibleItems(items, { query = '', filter = 'todos', priority = 'todas', tag = '', sort = 'recent', locale } = {}) {
   const q = query.toLowerCase();
+  const tg = tag.toLowerCase();
+  const tagsOf = i => (i.tags || []).map(t => t.toLowerCase());
   const v = items.filter(i =>
     (filter === 'todos' || i.status === filter)
     && (priority === 'todas' || priorityOf(i) === priority)
-    && i.title.toLowerCase().includes(q));
+    && (!tg || tagsOf(i).includes(tg))
+    && (i.title.toLowerCase().includes(q) || tagsOf(i).some(t => t.includes(q))));
   v.sort((a, b) =>
     sort === 'title' ? a.title.localeCompare(b.title, locale)
     : sort === 'chapter' ? b.ch - a.ch
     : sort === 'priority' ? byPriority(a, b)
+    : sort === 'rating' ? (b.rating || 0) - (a.rating || 0) || b.updated - a.updated
     : b.updated - a.updated);
   return v;
 }
@@ -74,3 +78,57 @@ export function reorder(list, id, dir) {
 
 /** ¿Se puede mover `id` en la dirección `dir`? (para activar o no los botones ↑ ↓) */
 export const canMove = (list, id, dir) => reorder(list, id, dir) !== null;
+
+/** Convierte "acción, Romance ,acción" en ['acción', 'Romance'] (sin vacíos ni repetidas). */
+export function parseTags(text) {
+  const seen = new Set();
+  return (text || '').split(',').map(s => s.trim()).filter(s => {
+    const k = s.toLowerCase();
+    if (!s || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/** Todas las etiquetas usadas, sin repetir y en orden alfabético. */
+export function allTags(items, locale) {
+  const map = new Map();
+  items.forEach(i => (i.tags || []).forEach(t => { if (!map.has(t.toLowerCase())) map.set(t.toLowerCase(), t); }));
+  return [...map.values()].sort((a, b) => a.localeCompare(b, locale));
+}
+
+export const HISTORY_MAX = 300;
+/** Avances seguidos dentro de esta ventana se juntan en un solo evento. */
+export const MERGE_WINDOW = 30 * 60 * 1000;
+
+/**
+ * Agrega al historial los cambios de estado y de capítulo entre `prev` (null al crear) y `next`.
+ * Eventos: { t, type: 'status' | 'progress', from, to }.
+ */
+export function historyFor(prev, next, now) {
+  const h = [...(prev?.history || [])];
+  if ((prev?.status ?? null) !== next.status) {
+    h.push({ t: now, type: 'status', from: prev?.status ?? null, to: next.status });
+  }
+  if (prev && prev.ch !== next.ch) {
+    const last = h[h.length - 1];
+    if (last?.type === 'progress' && now - last.t < MERGE_WINDOW) {
+      h[h.length - 1] = { ...last, t: now, to: next.ch };
+    } else {
+      h.push({ t: now, type: 'progress', from: prev.ch, to: next.ch });
+    }
+  }
+  return h.slice(-HISTORY_MAX);
+}
+
+/**
+ * Completa un cambio: fecha de inicio al pasar a Leyendo, fecha de fin al pasar a Terminado,
+ * historial y fecha de modificación.
+ */
+export function applyChange(prev, next, now = Date.now()) {
+  const out = { ...next, updated: now };
+  if (out.status === 'leyendo' && !out.started) out.started = now;
+  if (out.status === 'terminado' && prev?.status !== 'terminado') out.finished = now;
+  out.history = historyFor(prev, out, now);
+  return out;
+}

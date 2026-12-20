@@ -1,7 +1,7 @@
 import { PRIORITIES, STATUSES } from '../lib/utils.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 
-export default function Toolbar({ query, setQuery, filter, setFilter, priority, setPriority, sort, setSort, onAdd }) {
+export default function Toolbar({ query, setQuery, filter, setFilter, priority, setPriority, tags = [], tag, setTag, sort, setSort, onAdd }) {
   const { t } = useI18n();
   return (
     <div className="bar">
@@ -16,11 +16,18 @@ export default function Toolbar({ query, setQuery, filter, setFilter, priority, 
           {PRIORITIES.map(p => <option key={p} value={p}>{t('priority.' + p)}</option>)}
         </select>
       )}
+      {tags.length > 0 && (
+        <select aria-label={t('toolbar.tagLabel')} value={tag} onChange={e => setTag(e.target.value)}>
+          <option value="">{t('toolbar.allTags')}</option>
+          {tags.map(x => <option key={x} value={x}>{x}</option>)}
+        </select>
+      )}
       <select aria-label={t('toolbar.sortLabel')} value={sort} onChange={e => setSort(e.target.value)}>
         <option value="recent">{t('sort.recent')}</option>
         <option value="title">{t('sort.title')}</option>
         <option value="chapter">{t('sort.chapter')}</option>
         <option value="priority">{t('sort.priority')}</option>
+        <option value="rating">{t('sort.rating')}</option>
       </select>
       <button className="primary add" onClick={onAdd}>{t('toolbar.add')}</button>
     </div>

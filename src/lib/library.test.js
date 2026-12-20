@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { bumpItem, canMove, findDuplicate, liveItems, normalizeTitle, reorder, visibleItems } from './library.js';
+import {
+  MERGE_WINDOW, allTags, applyChange, bumpItem, canMove, findDuplicate, historyFor, liveItems, normalizeTitle,
+  parseTags, reorder, visibleItems,
+} from './library.js';
 
 const items = [
   { id: '1', title: 'Solo Leveling', ch: 179, status: 'terminado', updated: 100 },
@@ -129,5 +132,71 @@ describe('prioridad y orden manual', () => {
     expect(canMove(v, 'b', 1)).toBe(false);
     expect(canMove(v, 'a', 1)).toBe(false);
     expect(canMove(v, 'c', 1)).toBe(true);
+  });
+});
+
+describe('etiquetas', () => {
+  it('separa por comas, quita vacíos y repetidas sin importar mayúsculas', () => {
+    expect(parseTags(' acción, Romance,, ACCIÓN ,isekai')).toEqual(['acción', 'Romance', 'isekai']);
+  });
+
+  it('lista todas las etiquetas sin repetir', () => {
+    const list = [{ tags: ['Romance', 'acción'] }, { tags: ['romance'] }, {}];
+    expect(allTags(list, 'es')).toEqual(['acción', 'Romance']);
+  });
+
+  it('filtra por etiqueta y la búsqueda también mira las etiquetas', () => {
+    const list = [
+      { id: '1', title: 'A', ch: 0, updated: 1, tags: ['Isekai'] },
+      { id: '2', title: 'B', ch: 0, updated: 2, tags: ['romance'] },
+    ];
+    expect(ids(visibleItems(list, { tag: 'isekai' }))).toEqual(['1']);
+    expect(ids(visibleItems(list, { query: 'roman' }))).toEqual(['2']);
+  });
+});
+
+describe('orden por calificación', () => {
+  it('pone primero la más alta y al final las sin calificar', () => {
+    const list = [
+      { id: '1', title: 'A', ch: 0, updated: 3 },
+      { id: '2', title: 'B', ch: 0, updated: 1, rating: 9 },
+      { id: '3', title: 'C', ch: 0, updated: 2, rating: 6 },
+    ];
+    expect(ids(visibleItems(list, { sort: 'rating' }))).toEqual(['2', '3', '1']);
+  });
+});
+
+describe('historial y fechas', () => {
+  const base = { id: 'x', title: 'T', ch: 3, status: 'leyendo', started: 1, history: [] };
+
+  it('al crear anota el estado inicial', () => {
+    expect(historyFor(null, { ...base }, 10)).toEqual([{ t: 10, type: 'status', from: null, to: 'leyendo' }]);
+  });
+
+  it('anota cambios de estado y de capítulo', () => {
+    const h = historyFor(base, { ...base, ch: 5, status: 'pausado' }, 10);
+    expect(h).toEqual([
+      { t: 10, type: 'status', from: 'leyendo', to: 'pausado' },
+      { t: 10, type: 'progress', from: 3, to: 5 },
+    ]);
+  });
+
+  it('junta avances seguidos y separa los que están lejos en el tiempo', () => {
+    let item = { ...base };
+    item = applyChange(item, { ...item, ch: 4 }, 100);
+    item = applyChange(item, { ...item, ch: 5 }, 200);
+    expect(item.history).toEqual([{ t: 200, type: 'progress', from: 3, to: 5 }]);
+    item = applyChange(item, { ...item, ch: 6 }, 200 + MERGE_WINDOW);
+    expect(item.history).toHaveLength(2);
+  });
+
+  it('pone fecha de fin al terminar y no la cambia si sigue terminado', () => {
+    const done = applyChange(base, { ...base, status: 'terminado' }, 50);
+    expect(done.finished).toBe(50);
+    expect(applyChange(done, { ...done, notes: 'x' }, 90).finished).toBe(50);
+  });
+
+  it('no anota nada si no cambian estado ni capítulo', () => {
+    expect(applyChange(base, { ...base, notes: 'hola' }, 10).history).toEqual([]);
   });
 });

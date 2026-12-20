@@ -116,4 +116,13 @@ describe('useLibrary', () => {
     expect(byId.c.deleted).toBe(false);
     expect(result.current.pendingCount()).toBe(3);
   });
+
+  it('las acciones dejan rastro en el historial', () => {
+    const { result } = setup();
+    act(() => result.current.save({ ...base, ch: 0, status: 'pendiente' }));
+    const id = result.current.items[0].id;
+    act(() => result.current.bump(id, 1));
+    const types = result.current.items[0].history.map(e => e.type + ':' + e.to);
+    expect(types).toEqual(['status:pendiente', 'status:leyendo', 'progress:1']);
+  });
 });
