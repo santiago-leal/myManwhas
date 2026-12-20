@@ -1,16 +1,76 @@
+import { PRIORITIES, priorityOf } from './utils.js';
+
 /** Elementos no borrados (los borrados suaves siguen guardados para sincronizar). */
 export const liveItems = items => items.filter(i => !i.deleted);
 
+/** Título normalizado para comparar: sin mayúsculas, tildes ni signos. */
+export const normalizeTitle = s =>
+  (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Devuelve el manhwa (no borrado) con el mismo título, ignorando `exceptId`, o null. */
+export function findDuplicate(items, title, exceptId) {
+  const n = normalizeTitle(title);
+  if (!n) return null;
+  return items.find(i => !i.deleted && i.id !== exceptId && normalizeTitle(i.title) === n) || null;
+}
+
+const rank = i => PRIORITIES.indexOf(priorityOf(i));
+const pos = i => (typeof i.position === 'number' ? i.position : Infinity);
+
+/** Orden por prioridad (alta primero) y, dentro de cada prioridad, por el orden manual. */
+const byPriority = (a, b) => rank(a) - rank(b) || pos(a) - pos(b) || a.updated - b.updated;
+
 /**
- * Filtra por estado y texto, y ordena: 'title' (alfabético según `locale`),
- * 'chapter' (capítulo descendente) o 'recent' (última modificación primero).
+ * Filtra por estado, prioridad y texto, y ordena: 'title' (alfabético según `locale`),
+ * 'chapter' (capítulo descendente), 'priority' (prioridad y orden manual)
+ * o 'recent' (última modificación primero).
  */
-export function visibleItems(items, { query = '', filter = 'todos', sort = 'recent', locale } = {}) {
+export function visibleItems(items, { query = '', filter = 'todos', priority = 'todas', sort = 'recent', locale } = {}) {
   const q = query.toLowerCase();
-  const v = items.filter(i => (filter === 'todos' || i.status === filter) && i.title.toLowerCase().includes(q));
+  const v = items.filter(i =>
+    (filter === 'todos' || i.status === filter)
+    && (priority === 'todas' || priorityOf(i) === priority)
+    && i.title.toLowerCase().includes(q));
   v.sort((a, b) =>
     sort === 'title' ? a.title.localeCompare(b.title, locale)
     : sort === 'chapter' ? b.ch - a.ch
+    : sort === 'priority' ? byPriority(a, b)
     : b.updated - a.updated);
   return v;
 }
+
+/**
+ * Avanza o retrocede `d` capítulos. Nunca baja de 0 ni pasa del total (si está definido).
+ * Pendiente pasa a Leyendo (y guarda la fecha de inicio); restar desde Terminado vuelve a Leyendo.
+ * Ya no marca Terminado sola: devuelve `reachedEnd` para que la interfaz lo ofrezca (HU-03).
+ */
+export function bumpItem(item, d, now = Date.now()) {
+  let ch = Math.max(0, +(item.ch + d).toFixed(2));
+  if (item.total) ch = Math.min(ch, item.total);
+  const next = { ...item, ch, updated: now };
+  if (item.status === 'pendiente' && d > 0) Object.assign(next, startFields(item, now));
+  if (item.status === 'terminado' && item.total && ch < item.total) next.status = 'leyendo';
+  const reachedEnd = !!item.total && ch >= item.total && next.status !== 'terminado';
+  return { item: next, reachedEnd };
+}
+
+/** Campos al empezar a leer (HU-02): estado Leyendo y fecha de inicio. */
+export const startFields = (item, now = Date.now()) => ({ status: 'leyendo', started: item.started || now });
+
+/**
+ * Mueve `id` una posición arriba (dir = -1) o abajo (dir = 1) dentro de su prioridad,
+ * según el orden de `list` (la lista visible ordenada por prioridad).
+ * Devuelve un mapa id → nueva posición, o null si no se puede mover.
+ */
+export function reorder(list, id, dir) {
+  const i = list.findIndex(x => x.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length || priorityOf(list[i]) !== priorityOf(list[j])) return null;
+  const group = list.filter(x => priorityOf(x) === priorityOf(list[i])).map(x => x.id);
+  const a = group.indexOf(id);
+  [group[a], group[a + dir]] = [group[a + dir], group[a]];
+  return Object.fromEntries(group.map((gid, k) => [gid, k]));
+}
+
+/** ¿Se puede mover `id` en la dirección `dir`? (para activar o no los botones ↑ ↓) */
+export const canMove = (list, id, dir) => reorder(list, id, dir) !== null;

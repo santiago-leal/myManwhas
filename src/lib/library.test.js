@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { liveItems, visibleItems } from './library.js';
+import { bumpItem, canMove, findDuplicate, liveItems, normalizeTitle, reorder, visibleItems } from './library.js';
 
 const items = [
   { id: '1', title: 'Solo Leveling', ch: 179, status: 'terminado', updated: 100 },
@@ -47,5 +47,87 @@ describe('visibleItems', () => {
     const copy = [...live];
     visibleItems(live, { sort: 'title' });
     expect(live).toEqual(copy);
+  });
+});
+
+describe('bumpItem', () => {
+  const item = { id: 'x', title: 'T', ch: 10, total: 12, status: 'leyendo', updated: 1 };
+
+  it('suma uno y no avisa antes del final', () => {
+    expect(bumpItem(item, 1, 5)).toEqual({ item: { ...item, ch: 11, updated: 5 }, reachedEnd: false });
+  });
+
+  it('no supera el total y avisa al llegar', () => {
+    const r = bumpItem(item, 5);
+    expect(r.item.ch).toBe(12);
+    expect(r.item.status).toBe('leyendo');
+    expect(r.reachedEnd).toBe(true);
+  });
+
+  it('sin total no hay tope ni aviso', () => {
+    const r = bumpItem({ ...item, total: null }, 5);
+    expect(r).toMatchObject({ item: { ch: 15 }, reachedEnd: false });
+  });
+
+  it('un pendiente pasa a leyendo con fecha de inicio', () => {
+    const r = bumpItem({ ...item, ch: 0, status: 'pendiente' }, 1, 7);
+    expect(r.item).toMatchObject({ ch: 1, status: 'leyendo', started: 7 });
+  });
+
+  it('restar desde terminado vuelve a leyendo; terminado en el total no vuelve a avisar', () => {
+    const done = { ...item, ch: 12, status: 'terminado' };
+    expect(bumpItem(done, -1).item.status).toBe('leyendo');
+    expect(bumpItem(done, 1)).toMatchObject({ item: { ch: 12, status: 'terminado' }, reachedEnd: false });
+  });
+});
+
+describe('duplicados', () => {
+  const list = [
+    { id: '1', title: 'Solo Leveling' },
+    { id: '2', title: 'Borrado', deleted: true },
+  ];
+
+  it('normaliza mayúsculas, tildes y signos', () => {
+    expect(normalizeTitle('  Sólo-Leveling!! ')).toBe('solo leveling');
+  });
+
+  it('encuentra el título repetido', () => {
+    expect(findDuplicate(list, 'solo leveling')?.id).toBe('1');
+  });
+
+  it('ignora el propio manhwa al editar y los borrados', () => {
+    expect(findDuplicate(list, 'Solo Leveling', '1')).toBeNull();
+    expect(findDuplicate(list, 'borrado')).toBeNull();
+  });
+});
+
+describe('prioridad y orden manual', () => {
+  const pend = [
+    { id: 'a', title: 'A', ch: 0, status: 'pendiente', priority: 'baja', updated: 1 },
+    { id: 'b', title: 'B', ch: 0, status: 'pendiente', priority: 'alta', position: 1, updated: 2 },
+    { id: 'c', title: 'C', ch: 0, status: 'pendiente', priority: 'alta', position: 0, updated: 3 },
+    { id: 'd', title: 'D', ch: 0, status: 'pendiente', updated: 4 },
+  ];
+
+  it('ordena alta, media (o sin prioridad), baja y luego por posición', () => {
+    expect(ids(visibleItems(pend, { sort: 'priority' }))).toEqual(['c', 'b', 'd', 'a']);
+  });
+
+  it('filtra por prioridad; sin prioridad cuenta como media', () => {
+    expect(ids(visibleItems(pend, { priority: 'alta' }))).toEqual(['c', 'b']);
+    expect(ids(visibleItems(pend, { priority: 'media' }))).toEqual(['d']);
+  });
+
+  it('reordena dentro de la misma prioridad', () => {
+    const v = visibleItems(pend, { sort: 'priority' });
+    expect(reorder(v, 'b', -1)).toEqual({ b: 0, c: 1 });
+  });
+
+  it('no mueve a otra prioridad ni fuera de la lista', () => {
+    const v = visibleItems(pend, { sort: 'priority' });
+    expect(canMove(v, 'c', -1)).toBe(false);
+    expect(canMove(v, 'b', 1)).toBe(false);
+    expect(canMove(v, 'a', 1)).toBe(false);
+    expect(canMove(v, 'c', 1)).toBe(true);
   });
 });

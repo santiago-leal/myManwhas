@@ -13,6 +13,19 @@ export default {
   'sort.recent': 'Último leído',
   'sort.title': 'Título A-Z',
   'sort.chapter': 'Capítulo ↓',
+  'sort.priority': 'Prioridad y mi orden',
+  'toolbar.statusLabel': 'Filtrar por estado',
+  'toolbar.priorityLabel': 'Filtrar por prioridad',
+  'toolbar.sortLabel': 'Ordenar',
+
+  // Prioridad (pendientes)
+  'priority.all': 'Toda prioridad',
+  'priority.alta': 'Alta',
+  'priority.media': 'Media',
+  'priority.baja': 'Baja',
+  'priority.tag.alta': 'Prioridad alta',
+  'priority.tag.media': 'Prioridad media',
+  'priority.tag.baja': 'Prioridad baja',
 
   // Estados
   'status.leyendo': 'Leyendo',
@@ -46,6 +59,17 @@ export default {
   'card.chapter': 'capítulo',
   'card.continue': 'Seguir leyendo ↗',
   'card.edit': 'Editar',
+  'card.start': 'Empezar a leer',
+  'card.moveUp': 'Subir {title}',
+  'card.moveDown': 'Bajar {title}',
+  'toast.started': 'Empezaste: {title}',
+
+  // Último capítulo (HU-03)
+  'complete.title': '¿Lo terminaste?',
+  'complete.body': 'Llegaste al capítulo {total} de {title}, el último. ¿Lo marco como Terminado?',
+  'complete.later': 'Ahora no',
+  'complete.confirm': 'Marcar terminado',
+  'toast.completed': 'Terminado: {title}',
 
   // Formulario
   'form.addTitle': 'Añadir manhwa',
@@ -58,6 +82,9 @@ export default {
   'form.cover': 'Portada: enlace a la imagen (opcional)',
   'form.coverPlaceholder': 'https://…/portada.jpg',
   'form.notes': 'Notas',
+  'form.priority': 'Prioridad',
+  'form.duplicate': 'Ya tienes “{title}” en tu lista ({status}). Pulsa “Guardar de todos modos” si quieres añadirlo otra vez.',
+  'form.saveAnyway': 'Guardar de todos modos',
   'form.delete': 'Eliminar',
   'form.cancel': 'Cancelar',
   'form.save': 'Guardar',

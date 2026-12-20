@@ -170,7 +170,7 @@ dialog[open] { animation:pop .18s ease-out; }
 /* Ancho intermedio: buscador en su fila; filtros y botón comparten la siguiente */
 @media (min-width:640px) and (max-width:899px) {
   .search { flex:1 1 100%; max-width:none; }
-  .bar select { flex:1 1 0; }
+  .bar select { flex:1 1 140px; }
   .bar .add { margin-left:0; }
 }
 @media (min-width:1100px) {
@@ -187,7 +187,7 @@ dialog[open] { animation:pop .18s ease-out; }
   .who .state { max-width:110px; }
 
   .search { flex:1 1 100%; max-width:none; }
-  .bar select { flex:1 1 0; }
+  .bar select { flex:1 1 140px; }
   /* "+ Añadir" flota al alcance del pulgar */
   .bar .add { position:fixed; z-index:6; margin:0; right:calc(16px + var(--safe-r)); bottom:calc(16px + var(--safe-b));
     padding:14px 22px; font-size:1rem; box-shadow:0 8px 24px #000c; }
@@ -219,3 +219,13 @@ dialog[open] { animation:pop .18s ease-out; }
 @media (prefers-reduced-motion:reduce) {
   *, ::before, ::after { animation:none !important; transition:none !important; }
 }
+
+/* ---------- Fase 1: prioridad, empezar, orden manual, duplicados ---------- */
+.prio { font-size:.72rem; font-weight:600; }
+.prio.alta { color:var(--bad); } .prio.media { color:var(--warn); } .prio.baja { color:var(--mut); }
+.acts .start { color:var(--ok); border-color:#6fcf9755; }
+.acts .move { margin-left:auto; display:flex; gap:6px; }
+.acts .move button { width:34px; padding:6px 0; }
+button:disabled { opacity:.4; cursor:default; }
+.warn-box { margin:14px 0 0; padding:10px 14px; border-radius:var(--r); border:1px solid #e0b25255; background:#e0b25214;
+  color:var(--warn); font-size:.88rem; line-height:1.45; }

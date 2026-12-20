@@ -1,24 +1,32 @@
 import { useRef, useState } from 'react';
 import AutoSearch from './AutoSearch.jsx';
-import { STATUSES } from '../lib/utils.js';
+import { PRIORITIES, STATUSES, priorityOf } from '../lib/utils.js';
+import { findDuplicate } from '../lib/library.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 
-/** Formulario de alta/edición. `item` es null al añadir. */
-export default function ManhwaDialog({ item, onSave, onDelete, onClose }) {
+/** Formulario de alta/edición. `item` es null al añadir; `items` sirve para avisar de duplicados. */
+export default function ManhwaDialog({ item, items = [], onSave, onDelete, onClose }) {
   const { t } = useI18n();
   const [f, setF] = useState({
     title: item?.title || '',
     ch: String(item?.ch ?? 0),
     total: item?.total == null ? '' : String(item.total),
-    status: item?.status || 'leyendo',
+    status: item?.status || 'pendiente',
+    priority: item ? priorityOf(item) : 'media',
     url: item?.url || '',
     cover: item?.cover || '',
     notes: item?.notes || '',
   });
   const chRef = useRef(null);
-  const set = k => e => setF(p => ({ ...p, [k]: e.target.value }));
+  // Duplicado ya avisado: un segundo "Guardar" lo guarda igual. Se olvida al cambiar el título.
+  const [dupWarned, setDupWarned] = useState(null);
+  const set = k => e => {
+    if (k === 'title') setDupWarned(null);
+    setF(p => ({ ...p, [k]: e.target.value }));
+  };
 
   const pick = m => {
+    setDupWarned(null);
     setF(p => ({
       ...p,
       title: m.title.english || m.title.romaji,
@@ -32,11 +40,14 @@ export default function ManhwaDialog({ item, onSave, onDelete, onClose }) {
     e.preventDefault();
     const title = f.title.trim();
     if (!title) return;
+    const dup = findDuplicate(items, title, item?.id);
+    if (dup && dupWarned?.id !== dup.id) { setDupWarned(dup); return; }
     onSave({
       title,
       ch: +f.ch || 0,
       total: f.total ? +f.total : null,
       status: f.status,
+      priority: f.priority,
       url: f.url.trim(),
       cover: f.cover.trim(),
       notes: f.notes.trim(),
@@ -58,17 +69,30 @@ export default function ManhwaDialog({ item, onSave, onDelete, onClose }) {
       <select value={f.status} onChange={set('status')}>
         {STATUSES.map(s => <option key={s} value={s}>{t('status.' + s)}</option>)}
       </select>
+      {f.status === 'pendiente' && (
+        <>
+          <label>{t('form.priority')}</label>
+          <select value={f.priority} onChange={set('priority')}>
+            {PRIORITIES.map(p => <option key={p} value={p}>{t('priority.' + p)}</option>)}
+          </select>
+        </>
+      )}
       <label>{t('form.url')}</label>
       <input type="url" placeholder="https://…" value={f.url} onChange={set('url')} />
       <label>{t('form.cover')}</label>
       <input type="url" placeholder={t('form.coverPlaceholder')} value={f.cover} onChange={set('cover')} />
       <label>{t('form.notes')}</label>
       <textarea rows="2" value={f.notes} onChange={set('notes')} />
+      {dupWarned && (
+        <p className="warn-box" role="alert">
+          {t('form.duplicate', { title: dupWarned.title, status: t('status.' + dupWarned.status) })}
+        </p>
+      )}
       <div className="foot">
         {item ? <button type="button" className="danger" onClick={() => onDelete(item)}>{t('form.delete')}</button> : <span />}
         <span>
           <button type="button" onClick={onClose}>{t('form.cancel')}</button>{' '}
-          <button className="primary" type="submit">{t('form.save')}</button>
+          <button className="primary" type="submit">{t(dupWarned ? 'form.saveAnyway' : 'form.save')}</button>
         </span>
       </div>
     </form>
