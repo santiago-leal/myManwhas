@@ -11,7 +11,7 @@ export default function AutoSearch({ onPick }) {
 
   useEffect(() => {
     const term = q.trim();
-    if (term.length < 2) { setResults([]); return; }
+    if (term.length < 2) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
       setHintKey('search.searching');
@@ -26,6 +26,12 @@ export default function AutoSearch({ onPick }) {
     }, 400);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [q]);
+
+  const onType = value => {
+    setQ(value);
+    // Con menos de 2 letras no se busca: se vacían los resultados al escribir.
+    if (value.trim().length < 2) setResults([]);
+  };
 
   const pick = m => {
     onPick(m);
@@ -42,7 +48,7 @@ export default function AutoSearch({ onPick }) {
         placeholder={t('search.placeholder')}
         autoComplete="off"
         value={q}
-        onChange={e => setQ(e.target.value)}
+        onChange={e => onType(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }}
       />
       <div className="results">

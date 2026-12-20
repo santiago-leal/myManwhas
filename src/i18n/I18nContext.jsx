@@ -4,6 +4,7 @@ import es from './es.js';
 
 // Idiomas disponibles. Para añadir uno: importa su diccionario y agrégalo aquí.
 const dictionaries = { es };
+// eslint-disable-next-line react-refresh/only-export-components
 export const LANGUAGES = { es: 'Español' };
 const DEFAULT_LANG = 'es';
 
