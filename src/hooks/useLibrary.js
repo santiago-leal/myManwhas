@@ -1,16 +1,20 @@
 import { useCallback, useRef, useState } from 'react';
 import { KEYS, readJSON, writeJSON } from '../lib/storage.js';
-import { newId } from '../lib/utils.js';
+import { newId, priorityOf } from '../lib/utils.js';
+import { bumpItem, startFields } from '../lib/library.js';
 
 const toRow = i => ({
   id: i.id, title: i.title, ch: i.ch, total: i.total ?? null, status: i.status,
   url: i.url || '', cover: i.cover || '', notes: i.notes || '',
+  priority: priorityOf(i), position: i.position ?? null, started: i.started ?? null,
   updated: i.updated, deleted: !!i.deleted,
 });
 
 const fromRow = m => ({
   id: m.id, title: m.title, ch: +m.ch, total: m.total == null ? null : +m.total,
   status: m.status, url: m.url, cover: m.cover, notes: m.notes,
+  priority: priorityOf(m), position: m.position == null ? null : +m.position,
+  started: m.started == null ? null : +m.started,
   updated: +m.updated, deleted: m.deleted,
 });
 
@@ -93,33 +97,56 @@ export function useLibrary(authRef, client) {
     syncing.current = false;
   }, [authRef, client, commit, flush]);
 
-  /** Crea (sin id) o edita (con id) un manhwa. */
+  /** Crea (sin id) o edita (con id) un manhwa. Guarda la fecha de inicio al pasar a Leyendo. */
   const save = useCallback((data, id) => {
     const now = Date.now();
     const cur = itemsRef.current;
+    const dates = prev => (data.status === 'leyendo' && !prev?.started ? { started: now } : {});
     let tid = id;
     let next;
     if (id) {
-      next = cur.map(i => (i.id === id ? { ...i, ...data, updated: now } : i));
+      next = cur.map(i => (i.id === id ? { ...i, ...data, ...dates(i), updated: now } : i));
     } else {
       tid = newId();
-      next = [...cur, { id: tid, ...data, updated: now, deleted: false }];
+      next = [...cur, { id: tid, ...data, ...dates(null), updated: now, deleted: false }];
     }
     commit(next);
     touch(tid);
   }, [commit, touch]);
 
+  /** Suma o resta capítulos. Devuelve true si llegó al total sin estar Terminado (HU-03). */
   const bump = useCallback((id, d) => {
+    let reached = false;
     const next = itemsRef.current.map(i => {
       if (i.id !== id) return i;
-      const ch = Math.max(0, +(i.ch + d).toFixed(2));
-      let status = i.status;
-      if (i.total && ch >= i.total) status = 'terminado';
-      else if (status === 'pendiente' || status === 'terminado') status = 'leyendo';
-      return { ...i, ch, status, updated: Date.now() };
+      const r = bumpItem(i, d);
+      reached = r.reachedEnd;
+      return r.item;
     });
     commit(next);
     touch(id);
+    return reached;
+  }, [commit, touch]);
+
+  /** Cambia solo el estado (por ejemplo, "Empezar" o "Marcar terminado"). */
+  const setStatus = useCallback((id, status) => {
+    const now = Date.now();
+    commit(itemsRef.current.map(i => {
+      if (i.id !== id) return i;
+      const extra = status === 'leyendo' ? startFields(i, now) : { status };
+      return { ...i, ...extra, updated: now };
+    }));
+    touch(id);
+  }, [commit, touch]);
+
+  /** Aplica un mapa id → posición del orden manual. */
+  const setPositions = useCallback(map => {
+    const now = Date.now();
+    const changed = i => i.id in map && i.position !== map[i.id];
+    const ids = itemsRef.current.filter(changed).map(i => i.id);
+    if (!ids.length) return;
+    commit(itemsRef.current.map(i => (changed(i) ? { ...i, position: map[i.id], updated: now } : i)));
+    touch(ids);
   }, [commit, touch]);
 
   const remove = useCallback(id => {
@@ -150,5 +177,5 @@ export function useLibrary(authRef, client) {
   /** Cambios locales que todavía no llegaron a la nube. */
   const pendingCount = useCallback(() => pending.current.size, []);
 
-  return { items, syncMsg, save, bump, remove, replaceAll, pull, pendingCount };
+  return { items, syncMsg, save, bump, setStatus, setPositions, remove, replaceAll, pull, pendingCount };
 }

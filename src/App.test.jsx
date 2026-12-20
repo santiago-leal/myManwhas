@@ -31,4 +31,42 @@ describe('App', () => {
     fireEvent.change(screen.getByPlaceholderText('Buscar…'), { target: { value: 'reader' } });
     expect(screen.getByText('Sin resultados.')).toBeInTheDocument();
   });
+
+  it('avisa de un título duplicado antes de guardar (HU-01)', () => {
+    writeJSON(KEYS.items, [
+      { id: '1', title: 'Solo Leveling', ch: 0, total: null, status: 'pendiente', updated: 1, deleted: false },
+    ]);
+    renderApp();
+    fireEvent.click(screen.getByText('+ Añadir'));
+    const dialog = document.querySelector('dialog');
+    const title = dialog.querySelector('input[required]');
+    fireEvent.change(title, { target: { value: 'solo leveling' } });
+    fireEvent.click(screen.getByText('Guardar'));
+    expect(screen.getByRole('alert')).toHaveTextContent('Ya tienes “Solo Leveling”');
+    fireEvent.click(screen.getByText('Guardar de todos modos'));
+    expect(titles()).toHaveLength(2);
+  });
+
+  it('un nuevo manhwa empieza en Pendiente y se empieza con un toque (HU-01, HU-02)', () => {
+    renderApp();
+    fireEvent.click(screen.getByText('+ Añadir'));
+    fireEvent.change(document.querySelector('dialog input[required]'), { target: { value: 'Nano Machine' } });
+    fireEvent.click(screen.getByText('Guardar'));
+    expect(document.querySelector('.list .tag').textContent).toBe('Pendiente');
+    expect(screen.getByText('Prioridad media')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Empezar a leer'));
+    expect(document.querySelector('.list .tag').textContent).toBe('Leyendo');
+  });
+
+  it('al llegar al último capítulo ofrece marcar terminado (HU-03)', () => {
+    writeJSON(KEYS.items, [
+      { id: '1', title: 'Solo Leveling', ch: 178, total: 179, status: 'leyendo', updated: 1, deleted: false },
+    ]);
+    renderApp();
+    fireEvent.click(screen.getByLabelText('Leí el siguiente'));
+    expect(screen.getByText('¿Lo terminaste?')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Marcar terminado'));
+    expect(document.querySelector('.list .tag').textContent).toBe('Terminado');
+    expect(screen.getByLabelText('Leí el siguiente')).toBeDisabled();
+  });
 });

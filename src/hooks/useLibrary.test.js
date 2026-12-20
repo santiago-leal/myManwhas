@@ -50,12 +50,47 @@ describe('useLibrary', () => {
     expect(readJSON(KEYS.pending)).toContain(id);
   });
 
-  it('sumar capítulos marca terminado al llegar al total', () => {
+  it('sumar capítulos no pasa del total y avisa al llegar, sin marcar terminado (HU-03)', () => {
     const { result } = setup();
     act(() => result.current.save(base));
     const id = result.current.items[0].id;
-    act(() => result.current.bump(id, 2));
-    expect(result.current.items[0]).toMatchObject({ ch: 12, status: 'terminado' });
+    let reached;
+    act(() => { reached = result.current.bump(id, 5); });
+    expect(reached).toBe(true);
+    expect(result.current.items[0]).toMatchObject({ ch: 12, status: 'leyendo' });
+    act(() => result.current.setStatus(id, 'terminado'));
+    expect(result.current.items[0].status).toBe('terminado');
+  });
+
+  it('empezar un pendiente lo pasa a leyendo y guarda la fecha de inicio (HU-02)', () => {
+    const { result } = setup();
+    act(() => result.current.save({ ...base, ch: 0, status: 'pendiente' }));
+    const id = result.current.items[0].id;
+    expect(result.current.items[0].started).toBeUndefined();
+    act(() => result.current.setStatus(id, 'leyendo'));
+    expect(result.current.items[0]).toMatchObject({ status: 'leyendo', ch: 0 });
+    expect(result.current.items[0].started).toEqual(expect.any(Number));
+  });
+
+  it('guardar con estado leyendo pone fecha de inicio una sola vez', () => {
+    const { result } = setup();
+    act(() => result.current.save(base));
+    const { id, started } = result.current.items[0];
+    expect(started).toEqual(expect.any(Number));
+    act(() => result.current.save({ ...base, status: 'pausado' }, id));
+    act(() => result.current.save({ ...base, status: 'leyendo' }, id));
+    expect(result.current.items[0].started).toBe(started);
+  });
+
+  it('el orden manual solo marca para sincronizar lo que cambió', () => {
+    writeJSON(KEYS.items, [
+      { id: 'a', ...base, position: 0, updated: 1, deleted: false },
+      { id: 'b', ...base, position: 1, updated: 1, deleted: false },
+    ]);
+    const { result } = setup();
+    act(() => result.current.setPositions({ a: 0, b: 2 }));
+    expect(result.current.items.find(i => i.id === 'b').position).toBe(2);
+    expect(readJSON(KEYS.pending)).toEqual(['b']);
   });
 
   it('restar capítulos vuelve a leyendo y nunca baja de 0', () => {

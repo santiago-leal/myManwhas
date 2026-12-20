@@ -3,7 +3,7 @@ import { useAuth } from './hooks/useAuth.js';
 import { useLibrary } from './hooks/useLibrary.js';
 import { configured, createClient } from './lib/supabase.js';
 import { KEYS, readJSON, removeKey, writeJSON } from './lib/storage.js';
-import { liveItems, visibleItems } from './lib/library.js';
+import { canMove, liveItems, reorder, visibleItems } from './lib/library.js';
 import Header from './components/Header.jsx';
 import Toolbar from './components/Toolbar.jsx';
 import ManhwaCard from './components/ManhwaCard.jsx';
@@ -11,6 +11,7 @@ import ManhwaDialog from './components/ManhwaDialog.jsx';
 import AuthDialog from './components/AuthDialog.jsx';
 import LogoutDialog from './components/LogoutDialog.jsx';
 import DeleteDialog from './components/DeleteDialog.jsx';
+import CompleteDialog from './components/CompleteDialog.jsx';
 import SyncNotice from './components/SyncNotice.jsx';
 import Toast from './components/Toast.jsx';
 import Footer from './components/Footer.jsx';
@@ -21,13 +22,15 @@ export default function App() {
   const { t, locale } = useI18n();
   const { auth, authRef, setAuth } = useAuth();
   const client = useMemo(() => createClient(authRef, setAuth), [authRef, setAuth]);
-  const { items, syncMsg, save, bump, remove, replaceAll, pull, pendingCount } = useLibrary(authRef, client);
+  const { items, syncMsg, save, bump, setStatus, setPositions, remove, replaceAll, pull, pendingCount } = useLibrary(authRef, client);
 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('todos');
+  const [priority, setPriority] = useState('todas'); // solo se aplica en la vista Pendiente
   const [sort, setSort] = useState('recent');
   const [editing, setEditing] = useState(undefined); // undefined = cerrado, null = nuevo, objeto = editar
   const [deleting, setDeleting] = useState(null); // null = cerrado, objeto = manhwa por eliminar
+  const [completing, setCompleting] = useState(null); // manhwa que llegó al último capítulo
   const [authOpen, setAuthOpen] = useState(false);
   const [logoutPending, setLogoutPending] = useState(null); // null = cerrado, número = cambios sin enviar
   const [toast, setToast] = useState('');
@@ -48,10 +51,26 @@ export default function App() {
 
   const live = useMemo(() => liveItems(items), [items]);
 
+  const prioFilter = filter === 'pendiente' ? priority : 'todas';
   const visible = useMemo(
-    () => visibleItems(live, { query, filter, sort, locale }),
-    [live, query, filter, sort, locale]
+    () => visibleItems(live, { query, filter, priority: prioFilter, sort, locale }),
+    [live, query, filter, prioFilter, sort, locale]
   );
+
+  const onBump = (id, d) => {
+    if (bump(id, d)) setCompleting(live.find(i => i.id === id));
+  };
+
+  const onStart = id => {
+    const item = live.find(i => i.id === id);
+    setStatus(id, 'leyendo');
+    setToast(t('toast.started', { title: item.title }));
+  };
+
+  const onMove = (id, dir) => {
+    const map = reorder(visible, id, dir);
+    if (map) setPositions(map);
+  };
 
   const confirmLogout = () => {
     setAuth(null);
@@ -84,13 +103,23 @@ export default function App() {
         <Toolbar
           query={query} setQuery={setQuery}
           filter={filter} setFilter={setFilter}
+          priority={priority} setPriority={setPriority}
           sort={sort} setSort={setSort}
           onAdd={() => setEditing(null)}
         />
         <h2 className="sec">{t('library.title')}</h2>
         <div className="list">
           {visible.length
-            ? visible.map(i => <ManhwaCard key={i.id} item={i} onBump={bump} onEdit={setEditing} />)
+            ? visible.map(i => (
+              <ManhwaCard
+                key={i.id} item={i} onBump={onBump} onEdit={setEditing} onStart={onStart}
+                {...(sort === 'priority' && {
+                  onMove: dir => onMove(i.id, dir),
+                  canUp: canMove(visible, i.id, -1),
+                  canDown: canMove(visible, i.id, 1),
+                })}
+              />
+            ))
             : <div className="empty">{t(live.length ? 'library.noResults' : 'library.empty')}</div>}
         </div>
         <Footer items={live} onImport={replaceAll} />
@@ -100,6 +129,7 @@ export default function App() {
         <ManhwaDialog
           key={editing?.id ?? 'nuevo'}
           item={editing ?? null}
+          items={live}
           onSave={save}
           onDelete={i => { setEditing(undefined); setDeleting(i); }}
           onClose={() => setEditing(undefined)}
@@ -113,6 +143,16 @@ export default function App() {
             synced={!!auth}
             onConfirm={i => { remove(i.id); setToast(t('toast.deleted', { title: i.title })); }}
             onClose={() => setDeleting(null)}
+          />
+        )}
+      </Modal>
+
+      <Modal open={completing !== null} onClose={() => setCompleting(null)}>
+        {completing && (
+          <CompleteDialog
+            item={completing}
+            onConfirm={i => { setStatus(i.id, 'terminado'); setToast(t('toast.completed', { title: i.title })); }}
+            onClose={() => setCompleting(null)}
           />
         )}
       </Modal>
