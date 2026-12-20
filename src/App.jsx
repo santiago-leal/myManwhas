@@ -3,6 +3,7 @@ import { useAuth } from './hooks/useAuth.js';
 import { useLibrary } from './hooks/useLibrary.js';
 import { configured, createClient } from './lib/supabase.js';
 import { KEYS, readJSON, removeKey, writeJSON } from './lib/storage.js';
+import { liveItems, visibleItems } from './lib/library.js';
 import Header from './components/Header.jsx';
 import Toolbar from './components/Toolbar.jsx';
 import ManhwaCard from './components/ManhwaCard.jsx';
@@ -45,17 +46,12 @@ export default function App() {
     };
   }, [pull]);
 
-  const live = useMemo(() => items.filter(i => !i.deleted), [items]);
+  const live = useMemo(() => liveItems(items), [items]);
 
-  const visible = useMemo(() => {
-    const q = query.toLowerCase();
-    const v = live.filter(i => (filter === 'todos' || i.status === filter) && i.title.toLowerCase().includes(q));
-    v.sort((a, b) =>
-      sort === 'title' ? a.title.localeCompare(b.title, locale)
-      : sort === 'chapter' ? b.ch - a.ch
-      : b.updated - a.updated);
-    return v;
-  }, [live, query, filter, sort, locale]);
+  const visible = useMemo(
+    () => visibleItems(live, { query, filter, sort, locale }),
+    [live, query, filter, sort, locale]
+  );
 
   const confirmLogout = () => {
     setAuth(null);

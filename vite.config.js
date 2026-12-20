@@ -5,4 +5,10 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: './',
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+    // Las pruebas no deben depender de un Supabase real.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_KEY: '' },
+  },
 });
