@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useI18n } from '../i18n/I18nContext.jsx';
 
-export default function Footer({ items, onImport }) {
+export default function Footer({ items, onImport, onStats }) {
   const { t } = useI18n();
   const fileRef = useRef(null);
 
@@ -30,6 +30,7 @@ export default function Footer({ items, onImport }) {
   return (
     <footer>
       {t('footer.note')}{' '}
+      <button onClick={onStats}>{t('footer.stats')}</button>{' '}
       <button onClick={doExport}>{t('footer.export')}</button>{' '}
       <button onClick={() => fileRef.current.click()}>{t('footer.import')}</button>
       <input ref={fileRef} type="file" accept=".json" hidden onChange={doImport} />

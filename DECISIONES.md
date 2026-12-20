@@ -42,3 +42,13 @@ Se eligió la opción más simple; cualquiera se puede cambiar.
   completa, como ya pasaba con el resto de campos. Se ve al editar, en "Historial".
 - **Migración.** `supabase/migrations/20261220224000_add_rating_tags_history.sql` solo añade columnas;
   las políticas RLS por usuario no cambian.
+
+## Estadísticas (20 dic 2026)
+
+- **Prioridad baja, a pedido.** Una ventana sencilla desde el botón "Estadísticas" del pie de página, sin
+  pantalla propia ni librería de gráficos.
+- **Qué muestra (RF-14, HU-09).** Total por estado, calificación media, capítulos leídos por mes (últimos
+  6 meses) y las 5 etiquetas más usadas.
+- **Capítulos por mes.** Salen del historial: se suman los avances y restar no descuenta. Como el historial
+  empezó con la fase 2, los meses anteriores salen en 0.
+- **Géneros.** La app no tiene campo de géneros, así que "géneros más leídos" se muestra con las etiquetas.

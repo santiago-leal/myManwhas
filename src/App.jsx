@@ -12,6 +12,7 @@ import AuthDialog from './components/AuthDialog.jsx';
 import LogoutDialog from './components/LogoutDialog.jsx';
 import DeleteDialog from './components/DeleteDialog.jsx';
 import CompleteDialog from './components/CompleteDialog.jsx';
+import StatsDialog from './components/StatsDialog.jsx';
 import SyncNotice from './components/SyncNotice.jsx';
 import Toast from './components/Toast.jsx';
 import Footer from './components/Footer.jsx';
@@ -32,6 +33,7 @@ export default function App() {
   const [editing, setEditing] = useState(undefined); // undefined = cerrado, null = nuevo, objeto = editar
   const [deleting, setDeleting] = useState(null); // null = cerrado, objeto = manhwa por eliminar
   const [completing, setCompleting] = useState(null); // manhwa que llegó al último capítulo
+  const [statsOpen, setStatsOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [logoutPending, setLogoutPending] = useState(null); // null = cerrado, número = cambios sin enviar
   const [toast, setToast] = useState('');
@@ -127,7 +129,7 @@ export default function App() {
             ))
             : <div className="empty">{t(live.length ? 'library.noResults' : 'library.empty')}</div>}
         </div>
-        <Footer items={live} onImport={replaceAll} />
+        <Footer items={live} onImport={replaceAll} onStats={() => setStatsOpen(true)} />
       </main>
 
       <Modal open={editing !== undefined} onClose={() => setEditing(undefined)}>
@@ -160,6 +162,10 @@ export default function App() {
             onClose={() => setCompleting(null)}
           />
         )}
+      </Modal>
+
+      <Modal open={statsOpen} onClose={() => setStatsOpen(false)}>
+        <StatsDialog items={live} onClose={() => setStatsOpen(false)} />
       </Modal>
 
       <Modal open={authOpen} onClose={() => setAuthOpen(false)}>

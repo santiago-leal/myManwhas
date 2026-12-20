@@ -171,8 +171,20 @@ export default {
   'sync.offlineLater': 'Sin conexión, se enviará luego',
   'sync.offline': 'Sin conexión',
 
+  // Estadísticas (RF-14)
+  'stats.title': 'Estadísticas',
+  'stats.avgRating': 'Calificación media · {n} con nota',
+  'stats.chapters': 'Capítulos leídos por mes',
+  'stats.chaptersTip': '{n} capítulos en {month}',
+  'stats.chaptersNote': 'Se cuentan desde que la app guarda el historial (diciembre de 2026).',
+  'stats.tags': 'Etiquetas más usadas',
+  'stats.tagTip': '{tag}: {n} manhwas',
+  'stats.noTags': 'Aún no usas etiquetas.',
+  'stats.close': 'Cerrar',
+
   // Pie de página
   'footer.note': 'Los datos se guardan en este navegador.',
+  'footer.stats': 'Estadísticas',
   'footer.export': 'Exportar copia',
   'footer.import': 'Importar copia',
   'footer.importConfirm': '¿Importar {n} manhwas? Reemplaza la lista actual.',
