@@ -125,4 +125,15 @@ describe('useLibrary', () => {
     const types = result.current.items[0].history.map(e => e.type + ':' + e.to);
     expect(types).toEqual(['status:pendiente', 'status:leyendo', 'progress:1']);
   });
+
+  it('marcar favorito se guarda y se marca para sincronizar', () => {
+    const { result } = setup();
+    act(() => result.current.save(base));
+    const id = result.current.items[0].id;
+    act(() => result.current.toggleFavorite(id));
+    expect(result.current.items[0].favorite).toBe(true);
+    expect(readJSON(KEYS.items)[0].favorite).toBe(true);
+    act(() => result.current.toggleFavorite(id));
+    expect(result.current.items[0].favorite).toBe(false);
+  });
 });

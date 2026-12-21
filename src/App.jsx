@@ -23,12 +23,13 @@ export default function App() {
   const { t, locale } = useI18n();
   const { auth, authRef, setAuth } = useAuth();
   const client = useMemo(() => createClient(authRef, setAuth), [authRef, setAuth]);
-  const { items, syncMsg, save, bump, setStatus, setPositions, remove, replaceAll, pull, pendingCount } = useLibrary(authRef, client);
+  const { items, syncMsg, save, bump, setStatus, toggleFavorite, setPositions, remove, replaceAll, pull, pendingCount } = useLibrary(authRef, client);
 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('todos');
   const [priority, setPriority] = useState('todas'); // solo se aplica en la vista Pendiente
   const [tag, setTag] = useState(''); // '' = todas las etiquetas
+  const [favorites, setFavorites] = useState(false);
   const [sort, setSort] = useState('recent');
   const [editing, setEditing] = useState(undefined); // undefined = cerrado, null = nuevo, objeto = editar
   const [deleting, setDeleting] = useState(null); // null = cerrado, objeto = manhwa por eliminar
@@ -59,8 +60,8 @@ export default function App() {
   // Si se borró la última etiqueta seleccionada, el filtro deja de aplicarse.
   const tagFilter = tags.some(x => x.toLowerCase() === tag.toLowerCase()) ? tag : '';
   const visible = useMemo(
-    () => visibleItems(live, { query, filter, priority: prioFilter, tag: tagFilter, sort, locale }),
-    [live, query, filter, prioFilter, tagFilter, sort, locale]
+    () => visibleItems(live, { query, filter, priority: prioFilter, tag: tagFilter, favorites, sort, locale }),
+    [live, query, filter, prioFilter, tagFilter, favorites, sort, locale]
   );
 
   const onBump = (id, d) => {
@@ -111,6 +112,7 @@ export default function App() {
           filter={filter} setFilter={setFilter}
           priority={priority} setPriority={setPriority}
           tags={tags} tag={tagFilter} setTag={setTag}
+          favorites={favorites} setFavorites={setFavorites}
           sort={sort} setSort={setSort}
           onAdd={() => setEditing(null)}
         />
@@ -119,7 +121,7 @@ export default function App() {
           {visible.length
             ? visible.map(i => (
               <ManhwaCard
-                key={i.id} item={i} onBump={onBump} onEdit={setEditing} onStart={onStart}
+                key={i.id} item={i} onBump={onBump} onEdit={setEditing} onStart={onStart} onFavorite={toggleFavorite}
                 {...(sort === 'priority' && {
                   onMove: dir => onMove(i.id, dir),
                   canUp: canMove(visible, i.id, -1),
@@ -127,7 +129,7 @@ export default function App() {
                 })}
               />
             ))
-            : <div className="empty">{t(live.length ? 'library.noResults' : 'library.empty')}</div>}
+            : <div className="empty">{t(live.length ? (favorites ? 'library.noFavorites' : 'library.noResults') : 'library.empty')}</div>}
         </div>
         <Footer items={live} onImport={replaceAll} onStats={() => setStatsOpen(true)} />
       </main>

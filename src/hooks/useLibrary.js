@@ -8,7 +8,7 @@ const toRow = i => ({
   url: i.url || '', cover: i.cover || '', notes: i.notes || '',
   priority: priorityOf(i), position: i.position ?? null, started: i.started ?? null,
   rating: i.rating ?? null, review: i.review || '', finished: i.finished ?? null,
-  tags: i.tags || [], history: i.history || [],
+  tags: i.tags || [], history: i.history || [], favorite: !!i.favorite,
   updated: i.updated, deleted: !!i.deleted,
 });
 
@@ -18,7 +18,7 @@ const fromRow = m => ({
   priority: priorityOf(m), position: m.position == null ? null : +m.position,
   started: m.started == null ? null : +m.started,
   rating: m.rating ?? null, review: m.review || '', finished: m.finished == null ? null : +m.finished,
-  tags: m.tags || [], history: m.history || [],
+  tags: m.tags || [], history: m.history || [], favorite: !!m.favorite,
   updated: +m.updated, deleted: m.deleted,
 });
 
@@ -146,6 +146,12 @@ export function useLibrary(authRef, client) {
     touch(id);
   }, [commit, touch]);
 
+  /** Marca o desmarca como favorito. */
+  const toggleFavorite = useCallback(id => {
+    commit(itemsRef.current.map(i => (i.id === id ? { ...i, favorite: !i.favorite, updated: Date.now() } : i)));
+    touch(id);
+  }, [commit, touch]);
+
   /** Aplica un mapa id → posición del orden manual. */
   const setPositions = useCallback(map => {
     const now = Date.now();
@@ -184,5 +190,5 @@ export function useLibrary(authRef, client) {
   /** Cambios locales que todavía no llegaron a la nube. */
   const pendingCount = useCallback(() => pending.current.size, []);
 
-  return { items, syncMsg, save, bump, setStatus, setPositions, remove, replaceAll, pull, pendingCount };
+  return { items, syncMsg, save, bump, setStatus, toggleFavorite, setPositions, remove, replaceAll, pull, pendingCount };
 }

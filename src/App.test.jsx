@@ -101,4 +101,18 @@ describe('App', () => {
     expect(screen.getByText('Historial (1)')).toBeInTheDocument();
     expect(screen.getByText('Pendiente → Leyendo')).toBeInTheDocument();
   });
+
+  it('se puede marcar un favorito y filtrar solo favoritos', () => {
+    writeJSON(KEYS.items, [
+      { id: '1', title: 'Solo Leveling', ch: 1, total: null, status: 'leyendo', updated: 2, deleted: false },
+      { id: '2', title: 'Lookism', ch: 1, total: null, status: 'leyendo', updated: 1, deleted: false },
+    ]);
+    renderApp();
+    const fav = screen.getByLabelText('Marcar Lookism como favorito');
+    expect(fav).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(fav);
+    expect(screen.getByLabelText('Quitar Lookism de favoritos')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByText('♡ Favoritos'));
+    expect(titles()).toEqual(['Lookism']);
+  });
 });

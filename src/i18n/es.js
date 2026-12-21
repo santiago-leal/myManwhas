@@ -17,6 +17,7 @@ export default {
   'sort.rating': 'Calificación ↓',
   'toolbar.tagLabel': 'Filtrar por etiqueta',
   'toolbar.allTags': 'Toda etiqueta',
+  'toolbar.favorites': 'Favoritos',
   'toolbar.statusLabel': 'Filtrar por estado',
   'toolbar.priorityLabel': 'Filtrar por prioridad',
   'toolbar.sortLabel': 'Ordenar',
@@ -41,6 +42,7 @@ export default {
   'library.title': 'Mi biblioteca',
   'library.empty': 'Aún no tienes manhwas. Pulsa “+ Añadir”.',
   'library.noResults': 'Sin resultados.',
+  'library.noFavorites': 'Aún no tienes favoritos con estos filtros. Toca ♡ en una tarjeta para marcar uno.',
 
   // Cierre de sesión
   'logout.title': 'Cerrar sesión',
@@ -63,6 +65,8 @@ export default {
   'card.continue': 'Seguir leyendo ↗',
   'card.edit': 'Editar',
   'card.start': 'Empezar a leer',
+  'card.favorite': 'Marcar {title} como favorito',
+  'card.unfavorite': 'Quitar {title} de favoritos',
   'card.rating': 'Calificación: {n} de 10',
   'card.moveUp': 'Subir {title}',
   'card.moveDown': 'Bajar {title}',
@@ -87,6 +91,7 @@ export default {
   'form.coverPlaceholder': 'https://…/portada.jpg',
   'form.notes': 'Notas',
   'form.priority': 'Prioridad',
+  'form.favorite': 'Favorito',
   'form.tags': 'Etiquetas (opcional)',
   'form.tagsPlaceholder': 'acción, isekai, favoritos…',
 
