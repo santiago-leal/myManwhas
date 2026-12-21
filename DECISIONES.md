@@ -52,3 +52,13 @@ Se eligió la opción más simple; cualquiera se puede cambiar.
 - **Capítulos por mes.** Salen del historial: se suman los avances y restar no descuenta. Como el historial
   empezó con la fase 2, los meses anteriores salen en 0.
 - **Géneros.** La app no tiene campo de géneros, así que "géneros más leídos" se muestra con las etiquetas.
+
+## Favoritos (21 dic 2026)
+
+- **Marca simple.** Columna `favorite boolean` (falso por defecto) en cada manhwa. No es un estado ni una
+  lista aparte: es independiente del estado de lectura y de la prioridad.
+- **Dónde se marca.** Botón ♡/♥ en la tarjeta (un toque) y casilla "Favorito" al editar.
+- **Cómo se ven.** Botón "Favoritos" en la barra que muestra solo los favoritos y se combina con el resto de
+  filtros. No se añadió un orden especial ni una sección fija arriba; si lo quieres, es un cambio pequeño.
+- **Migración.** `supabase/migrations/20261221010000_add_favorite.sql` solo añade una columna; la
+  política RLS por usuario no cambia.

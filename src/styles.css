@@ -257,3 +257,11 @@ button:disabled { opacity:.4; cursor:default; }
 .bar-track i { display:block; height:100%; background:var(--acc); border-radius:0 4px 4px 0; }
 .bar-value { text-align:right; font-variant-numeric:tabular-nums; }
 .bar-row:hover .bar-track i { filter:brightness(1.15); }
+
+/* ---------- Favoritos ---------- */
+.title-row { display:flex; align-items:flex-start; gap:6px; }
+.title-row .title { flex:1; min-width:0; }
+button.fav { flex:none; width:34px; height:34px; padding:0; border-radius:50%; font-size:1.1rem; line-height:1; color:var(--mut); margin:-4px -4px 0 0; }
+button.fav.on, .fav-filter.on { color:var(--bad); border-color:#e5766b66; }
+dialog label.check { display:flex; align-items:center; gap:8px; font-size:.9rem; color:var(--txt); margin-top:14px; }
+dialog label.check input { width:auto; padding:0; }

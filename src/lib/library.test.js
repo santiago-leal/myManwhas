@@ -200,3 +200,15 @@ describe('historial y fechas', () => {
     expect(applyChange(base, { ...base, notes: 'hola' }, 10).history).toEqual([]);
   });
 });
+
+describe('favoritos', () => {
+  const list = [
+    { id: '1', title: 'A', ch: 0, updated: 1, favorite: true },
+    { id: '2', title: 'B', ch: 0, updated: 2 },
+  ];
+  it('muestra solo favoritos y se combina con los otros filtros', () => {
+    expect(ids(visibleItems(list, { favorites: true }))).toEqual(['1']);
+    expect(ids(visibleItems(list, { favorites: true, query: 'b' }))).toEqual([]);
+    expect(ids(visibleItems(list))).toEqual(['2', '1']);
+  });
+});

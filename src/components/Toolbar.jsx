@@ -1,7 +1,7 @@
 import { PRIORITIES, STATUSES } from '../lib/utils.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 
-export default function Toolbar({ query, setQuery, filter, setFilter, priority, setPriority, tags = [], tag, setTag, sort, setSort, onAdd }) {
+export default function Toolbar({ query, setQuery, filter, setFilter, priority, setPriority, tags = [], tag, setTag, favorites, setFavorites, sort, setSort, onAdd }) {
   const { t } = useI18n();
   return (
     <div className="bar">
@@ -22,6 +22,10 @@ export default function Toolbar({ query, setQuery, filter, setFilter, priority, 
           {tags.map(x => <option key={x} value={x}>{x}</option>)}
         </select>
       )}
+      <button
+        type="button" className={`fav-filter${favorites ? ' on' : ''}`} aria-pressed={favorites}
+        onClick={() => setFavorites(!favorites)}
+      >{favorites ? '♥' : '♡'} {t('toolbar.favorites')}</button>
       <select aria-label={t('toolbar.sortLabel')} value={sort} onChange={e => setSort(e.target.value)}>
         <option value="recent">{t('sort.recent')}</option>
         <option value="title">{t('sort.title')}</option>

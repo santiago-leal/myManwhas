@@ -14,7 +14,7 @@ function Cover({ src, title }) {
 /**
  * `onMove` (opcional) recibe -1 o 1; `canUp`/`canDown` activan las flechas del orden manual.
  */
-export default function ManhwaCard({ item, onBump, onEdit, onStart, onMove, canUp, canDown }) {
+export default function ManhwaCard({ item, onBump, onEdit, onStart, onFavorite, onMove, canUp, canDown }) {
   const { t, locale } = useI18n();
   const url = safeUrl(item.url);
   const pct = item.total ? Math.min(100, (item.ch / item.total) * 100) : 0;
@@ -28,7 +28,15 @@ export default function ManhwaCard({ item, onBump, onEdit, onStart, onMove, canU
       <div className="item">
         <Cover key={item.cover} src={safeUrl(item.cover)} title={item.title} />
         <div className="info">
-          <div className="title" title={item.title}>{item.title}</div>
+          <div className="title-row">
+            <div className="title" title={item.title}>{item.title}</div>
+            <button
+              className={`fav${item.favorite ? ' on' : ''}`} aria-pressed={!!item.favorite}
+              aria-label={t(item.favorite ? 'card.unfavorite' : 'card.favorite', { title: item.title })}
+              title={t(item.favorite ? 'card.unfavorite' : 'card.favorite', { title: item.title })}
+              onClick={() => onFavorite(item.id)}
+            >{item.favorite ? '♥' : '♡'}</button>
+          </div>
           <div className="meta">
             <span className={`tag ${item.status}`}>{t('status.' + item.status)}</span>
             {pending && <span className={`prio ${prio}`}>{t('priority.tag.' + prio)}</span>}

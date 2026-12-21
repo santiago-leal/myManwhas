@@ -21,6 +21,7 @@ export default function ManhwaDialog({ item, items = [], onSave, onDelete, onClo
     tags: (item?.tags || []).join(', '),
     rating: item?.rating ? String(item.rating) : '',
     review: item?.review || '',
+    favorite: !!item?.favorite,
   });
   const chRef = useRef(null);
   // Duplicado ya avisado: un segundo "Guardar" lo guarda igual. Se olvida al cambiar el título.
@@ -59,6 +60,7 @@ export default function ManhwaDialog({ item, items = [], onSave, onDelete, onClo
       tags: parseTags(f.tags),
       rating: f.rating ? +f.rating : null,
       review: f.review.trim(),
+      favorite: f.favorite,
     }, item?.id);
     onClose();
   };
@@ -100,6 +102,10 @@ export default function ManhwaDialog({ item, items = [], onSave, onDelete, onClo
           {suggestions.map(x => <button type="button" key={x} onClick={() => addTag(x)}>+ {x}</button>)}
         </div>
       )}
+      <label className="check">
+        <input type="checkbox" checked={f.favorite} onChange={e => setF(p => ({ ...p, favorite: e.target.checked }))} />
+        {t('form.favorite')}
+      </label>
       <label>{t('form.url')}</label>
       <input type="url" placeholder="https://…" value={f.url} onChange={set('url')} />
       <label>{t('form.cover')}</label>

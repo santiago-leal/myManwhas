@@ -21,17 +21,18 @@ const pos = i => (typeof i.position === 'number' ? i.position : Infinity);
 const byPriority = (a, b) => rank(a) - rank(b) || pos(a) - pos(b) || a.updated - b.updated;
 
 /**
- * Filtra por estado, prioridad, etiqueta y texto (título o etiquetas), y ordena: 'title'
+ * Filtra por estado, prioridad, etiqueta, favoritos y texto (título o etiquetas), y ordena: 'title'
  * (alfabético según `locale`), 'chapter' (capítulo descendente), 'priority' (prioridad y orden
  * manual), 'rating' (calificación, sin calificar al final) o 'recent' (última modificación primero).
  */
-export function visibleItems(items, { query = '', filter = 'todos', priority = 'todas', tag = '', sort = 'recent', locale } = {}) {
+export function visibleItems(items, { query = '', filter = 'todos', priority = 'todas', tag = '', favorites = false, sort = 'recent', locale } = {}) {
   const q = query.toLowerCase();
   const tg = tag.toLowerCase();
   const tagsOf = i => (i.tags || []).map(t => t.toLowerCase());
   const v = items.filter(i =>
     (filter === 'todos' || i.status === filter)
     && (priority === 'todas' || priorityOf(i) === priority)
+    && (!favorites || i.favorite)
     && (!tg || tagsOf(i).includes(tg))
     && (i.title.toLowerCase().includes(q) || tagsOf(i).some(t => t.includes(q))));
   v.sort((a, b) =>
