@@ -107,6 +107,7 @@ export default function App() {
         {configured && !auth && !noticeHidden && (
           <SyncNotice onLogin={() => setAuthOpen(true)} onDismiss={dismissNotice} />
         )}
+        <h2 className="sec">{t('library.title')}</h2>
         <Toolbar
           query={query} setQuery={setQuery}
           filter={filter} setFilter={setFilter}
@@ -116,7 +117,6 @@ export default function App() {
           sort={sort} setSort={setSort}
           onAdd={() => setEditing(null)}
         />
-        <h2 className="sec">{t('library.title')}</h2>
         <div className="list">
           {visible.length
             ? visible.map(i => (
